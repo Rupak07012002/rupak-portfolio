@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Networking Project — Portfolio Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b0f1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8edf5;
+    --text2: #8b97ad;
+    --text3: #4a5568;
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.12);
+    --blue-mid: rgba(59,130,246,0.25);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.12);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.12);
+    --teal: #14b8a6;
+    --teal-dim: rgba(20,184,166,0.12);
+    --red: #ef4444;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ─── HERO ─────────────────────────────────────── */
+  .hero {
+    position: relative;
+    padding: 72px 24px 56px;
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 800px 300px at 50% -40px, rgba(59,130,246,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 200px at 20% 100%, rgba(20,184,166,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--blue); background: var(--blue-dim);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 20px; padding: 4px 12px; margin-bottom: 22px;
+  }
+  .hero-eyebrow::before { content: ''; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 600; letter-spacing: -.02em; line-height: 1.15;
+    color: var(--text); margin-bottom: 14px;
+  }
+  .hero h1 span { color: var(--blue); }
+
+  .hero-sub {
+    font-size: 15px; color: var(--text2); max-width: 520px; margin: 0 auto 28px;
+    line-height: 1.7;
+  }
+
+  .hero-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 36px; }
+  .tag {
+    font-size: 12px; font-weight: 500; padding: 4px 11px;
+    border-radius: 20px; border: 1px solid var(--border2);
+    color: var(--text2); background: var(--bg2);
+  }
+
+  .hero-authors {
+    font-size: 12px; color: var(--text3);
+    border-top: 1px solid var(--border);
+    padding-top: 20px; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+  }
+  .author { display: flex; align-items: center; gap: 6px; }
+  .author-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--blue-mid); border: 1px solid rgba(59,130,246,0.3); font-size: 9px; font-weight: 600; color: var(--blue); display: flex; align-items: center; justify-content: center; }
+
+  /* ─── CONTAINER ─────────────────────────────────── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+  /* ─── SECTION HEADER ────────────────────────────── */
+  .section { padding: 48px 0 0; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .section-num { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--blue); opacity: .7; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ─── TABS ───────────────────────────────────────── */
+  .tabs-wrap { border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .tabs { display: flex; gap: 0; }
+  .tab-btn {
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    color: var(--text2); background: none; border: none; cursor: pointer;
+    padding: 12px 20px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ─── CARDS / PANELS ─────────────────────────────── */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .card + .card { margin-top: 12px; }
+
+  /* ─── NETWORK DIAGRAM ───────────────────────────── */
+  .net-diagram { width: 100%; overflow-x: auto; }
+  .net-diagram svg { display: block; min-width: 600px; }
+
+  /* ─── METRICS ───────────────────────────────────── */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+  .metric { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+  .metric-val { font-size: 22px; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .metric-lbl { font-size: 11px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ─── SOCKET DEMO ───────────────────────────────── */
+  .sock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  @media(max-width: 600px) { .sock-grid { grid-template-columns: 1fr; } }
+
+  .sock-panel { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .sock-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sock-title { font-size: 13px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 7px; }
+  .sock-icon { width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .sock-icon-server { background: var(--blue-dim); color: var(--blue); }
+  .sock-icon-client { background: var(--teal-dim); color: var(--teal); }
+
+  .badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: .06em; }
+  .badge-idle { background: rgba(255,255,255,0.05); color: var(--text3); }
+  .badge-active { background: var(--green-dim); color: var(--green); }
+  .badge-connect { background: var(--blue-dim); color: var(--blue); }
+  .badge-done { background: var(--green-dim); color: var(--green); }
+
+  .log {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.75;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 12px; min-height: 90px;
+  }
+  .log p { margin: 0; }
+  .c-blue { color: var(--blue); }
+  .c-green { color: var(--green); }
+  .c-amber { color: var(--amber); }
+  .c-dim { color: var(--text3); }
+
+  .msg-area {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 9px 12px; color: var(--text);
+    font-family: var(--mono); font-size: 12px; resize: none; height: 58px;
+    outline: none; margin-bottom: 12px;
+    transition: border-color .15s;
+  }
+  .msg-area:focus { border-color: rgba(59,130,246,0.4); }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn {
+    font-family: var(--sans); font-size: 12px; font-weight: 500;
+    padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--text2); cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--bg2); color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .btn-primary:disabled { background: var(--bg3); color: var(--text3); border-color: var(--border); }
+
+  /* ─── PACKET SIM ─────────────────────────────────── */
+  .select-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .select-row select {
+    flex: 1; min-width: 180px; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text); font-family: var(--sans);
+    font-size: 12px; padding: 7px 10px; outline: none; cursor: pointer;
+  }
+  .arrow-label { color: var(--text3); font-size: 16px; flex-shrink: 0; }
+
+  .pkt-log { min-height: 80px; }
+  .pkt-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .25s, transform .25s;
+  }
+  .pkt-step:last-child { border-bottom: none; }
+  .pkt-step.visible { opacity: 1; transform: none; }
+  .pkt-dot { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; margin-top: 1px; }
+  .dot-blue { background: var(--blue-dim); color: var(--blue); }
+  .dot-green { background: var(--green-dim); color: var(--green); }
+  .dot-amber { background: var(--amber-dim); color: var(--amber); }
+  .dot-teal { background: var(--teal-dim); color: var(--teal); }
+  .pkt-device { font-size: 12px; font-weight: 500; color: var(--text); }
+  .pkt-detail { font-size: 11px; color: var(--text3); margin-top: 1px; font-family: var(--mono); }
+
+  .pkt-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 14px; }
+
+  /* ─── WIRESHARK ──────────────────────────────────── */
+  .ws-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+  .ws-table th { text-align: left; padding: 6px 10px; color: var(--text3); font-weight: 500; border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+  .ws-table td { padding: 5px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .ws-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .proto-tcp { color: var(--blue); }
+  .proto-syn { color: var(--amber); }
+  .proto-ack { color: var(--green); }
+  .proto-data { color: var(--teal); }
+  .ws-add-btn { margin-top: 12px; }
+
+  /* ─── FOOTER ─────────────────────────────────────── */
+  .footer {
+    margin-top: 60px; padding: 28px 20px;
+    border-top: 1px solid var(--border);
+    text-align: center; font-size: 12px; color: var(--text3);
+  }
+  .footer a { color: var(--text2); text-decoration: none; }
+  .footer a:hover { color: var(--text); }
+
+  /* ─── DIVIDER ────────────────────────────────────── */
+  .section-divider { height: 1px; background: var(--border); margin: 40px 0 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-eyebrow">Computer Networks · Case Study</div>
+  <h1>Bank <span>Networking</span><br>Project</h1>
+  <p class="hero-sub">
+    A 4-floor corporate bank network designed and simulated using Cisco Packet Tracer,
+    analysed with Wireshark, and extended with a custom Python socket client-server application.
+  </p>
+  <div class="hero-tags">
+    <span class="tag">Cisco Packet Tracer</span>
+    <span class="tag">Wireshark</span>
+    <span class="tag">Socket Programming</span>
+    <span class="tag">Star Topology</span>
+    <span class="tag">Routers &amp; Multilayer Switches</span>
+    <span class="tag">Serial DTE</span>
+    <span class="tag">Python</span>
+  </div>
+  <div class="hero-authors">
+    <span class="author"><span class="author-dot">PK</span> Pulipati Kushank · CSE20132</span>
+    <span class="author"><span class="author-dot">RV</span> Roshan Vasu · CSE20141</span>
+    <span class="author"><span class="author-dot">RN</span> Rupak NS · CSE20142</span>
+  </div>
+</header>
+
+<!-- ═══ MAIN ════════════════════════════════════════════════════════ -->
+<main class="container">
+
+  <!-- ── 1. Network Topology ──────────────────────────────────────── -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <span class="section-title">Network Topology</span>
+    </div>
+
+    <div class="tabs-wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" role="tab" onclick="switchTab('topo','main')">Full network</button>
+        <button class="tab-btn" role="tab" onclick="switchTab('topo','hub')">Hub demo</button>
+        <button class="tab-btn" role="tab" onclick="switchTab('topo','r2r')">Router-to-router</button>
+      </div>
+    </div>
+
+    <!-- Full network -->
+    <div id="topo-main" class="tab-panel active">
+      <div class="card net-diagram">
+        <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-floor bank network topology diagram">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- Internet -->
+          <ellipse cx="380" cy="36" rx="80" ry="24" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.4)" stroke-width="1" stroke-dasharray="4 3"/>
+          <text x="380" y="40" text-anchor="middle" font-size="12" font-weight="600" fill="#3b82f6" font-family="Inter,sans-serif">Internet</text>
+
+          <!-- DTE lines -->
+          <line x1="112" y1="120" x2="316" y2="55" stroke="#4a5568" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arr)" opacity=".7"/>
+          <line x1="252" y1="120" x2="348" y2="57" stroke="#4a5568" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arr)" opacity=".7"/>
+          <line x1="508" y1="120" x2="414" y2="57" stroke="#4a5568" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arr)" opacity=".7"/>
+          <line x1="648" y1="120" x2="446" y2="55" stroke="#4a5568" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arr)" opacity=".7"/>
+
+          <!-- FLOOR helper: function done inline for 4 floors -->
+
+          <!-- FLOOR 1 (x=76) -->
+          <text x="112" y="104" text-anchor="middle" font-size="9" font-weight="600" fill="#4a5568" font-family="Inter,sans-serif" letter-spacing=".08em">FLOOR 1</text>
+          <rect x="76" y="110" width="72" height="26" rx="5" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="0.8"/>
+          <text x="112" y="127" text-anchor="middle" font-size="11" fill="#93c5fd" font-family="Inter,sans-serif" font-weight="500">Router</text>
+          <line x1="112" y1="136" x2="112" y2="162" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="68" y="164" width="88" height="24" rx="5" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.35)" stroke-width="0.8"/>
+          <text x="112" y="180" text-anchor="middle" font-size="10" fill="#5eead4" font-family="Inter,sans-serif" font-weight="500">ML Switch</text>
+          <line x1="112" y1="188" x2="112" y2="210" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="76" y="212" width="72" height="22" rx="5" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)" stroke-width="0.8"/>
+          <text x="112" y="227" text-anchor="middle" font-size="10" fill="#fcd34d" font-family="Inter,sans-serif" font-weight="500">Switch</text>
+          <line x1="88" y1="234" x2="70" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="112" y1="234" x2="112" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="136" y1="234" x2="154" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <rect x="56" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="98" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="140" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <text x="70" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC1</text>
+          <text x="112" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC2</text>
+          <text x="154" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC3</text>
+
+          <!-- FLOOR 2 (x=252) -->
+          <text x="252" y="104" text-anchor="middle" font-size="9" font-weight="600" fill="#4a5568" font-family="Inter,sans-serif" letter-spacing=".08em">FLOOR 2</text>
+          <rect x="216" y="110" width="72" height="26" rx="5" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="0.8"/>
+          <text x="252" y="127" text-anchor="middle" font-size="11" fill="#93c5fd" font-family="Inter,sans-serif" font-weight="500">Router</text>
+          <line x1="252" y1="136" x2="252" y2="162" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="208" y="164" width="88" height="24" rx="5" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.35)" stroke-width="0.8"/>
+          <text x="252" y="180" text-anchor="middle" font-size="10" fill="#5eead4" font-family="Inter,sans-serif" font-weight="500">ML Switch</text>
+          <line x1="252" y1="188" x2="252" y2="210" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="216" y="212" width="72" height="22" rx="5" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)" stroke-width="0.8"/>
+          <text x="252" y="227" text-anchor="middle" font-size="10" fill="#fcd34d" font-family="Inter,sans-serif" font-weight="500">Switch</text>
+          <line x1="228" y1="234" x2="210" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="252" y1="234" x2="252" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="276" y1="234" x2="294" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <rect x="196" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="238" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="280" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <text x="210" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC4</text>
+          <text x="252" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC5</text>
+          <text x="294" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC6</text>
+
+          <!-- FLOOR 3 (x=508) -->
+          <text x="508" y="104" text-anchor="middle" font-size="9" font-weight="600" fill="#4a5568" font-family="Inter,sans-serif" letter-spacing=".08em">FLOOR 3</text>
+          <rect x="472" y="110" width="72" height="26" rx="5" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="0.8"/>
+          <text x="508" y="127" text-anchor="middle" font-size="11" fill="#93c5fd" font-family="Inter,sans-serif" font-weight="500">Router</text>
+          <line x1="508" y1="136" x2="508" y2="162" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="464" y="164" width="88" height="24" rx="5" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.35)" stroke-width="0.8"/>
+          <text x="508" y="180" text-anchor="middle" font-size="10" fill="#5eead4" font-family="Inter,sans-serif" font-weight="500">ML Switch</text>
+          <line x1="508" y1="188" x2="508" y2="210" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="472" y="212" width="72" height="22" rx="5" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)" stroke-width="0.8"/>
+          <text x="508" y="227" text-anchor="middle" font-size="10" fill="#fcd34d" font-family="Inter,sans-serif" font-weight="500">Switch</text>
+          <line x1="484" y1="234" x2="466" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="508" y1="234" x2="508" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="532" y1="234" x2="550" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <rect x="452" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="494" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="536" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <text x="466" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC7</text>
+          <text x="508" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC8</text>
+          <text x="550" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC9</text>
+
+          <!-- FLOOR 4 (x=648) -->
+          <text x="648" y="104" text-anchor="middle" font-size="9" font-weight="600" fill="#4a5568" font-family="Inter,sans-serif" letter-spacing=".08em">FLOOR 4</text>
+          <rect x="612" y="110" width="72" height="26" rx="5" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="0.8"/>
+          <text x="648" y="127" text-anchor="middle" font-size="11" fill="#93c5fd" font-family="Inter,sans-serif" font-weight="500">Router</text>
+          <line x1="648" y1="136" x2="648" y2="162" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="604" y="164" width="88" height="24" rx="5" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.35)" stroke-width="0.8"/>
+          <text x="648" y="180" text-anchor="middle" font-size="10" fill="#5eead4" font-family="Inter,sans-serif" font-weight="500">ML Switch</text>
+          <line x1="648" y1="188" x2="648" y2="210" stroke="#374151" stroke-width="0.8" marker-end="url(#arr)"/>
+          <rect x="612" y="212" width="72" height="22" rx="5" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)" stroke-width="0.8"/>
+          <text x="648" y="227" text-anchor="middle" font-size="10" fill="#fcd34d" font-family="Inter,sans-serif" font-weight="500">Switch</text>
+          <line x1="624" y1="234" x2="606" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="648" y1="234" x2="648" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <line x1="672" y1="234" x2="690" y2="262" stroke="#374151" stroke-width="0.7"/>
+          <rect x="592" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="634" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <rect x="676" y="262" width="28" height="16" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <text x="606" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC10</text>
+          <text x="648" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC11</text>
+          <text x="690" y="292" text-anchor="middle" font-size="8" fill="#4a5568" font-family="Inter,sans-serif">PC12</text>
+
+          <!-- Legend -->
+          <rect x="175" y="320" width="420" height="80" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-dasharray="4 3"/>
+          <text x="385" y="340" text-anchor="middle" font-size="9" fill="#4a5568" font-family="Inter,sans-serif" font-weight="600" letter-spacing=".08em">LEGEND</text>
+          <rect x="192" y="348" width="24" height="12" rx="3" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="0.8"/>
+          <text x="222" y="358" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">Router</text>
+          <rect x="192" y="366" width="24" height="12" rx="3" fill="rgba(20,184,166,0.1)" stroke="rgba(20,184,166,0.35)" stroke-width="0.8"/>
+          <text x="222" y="376" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">Multilayer Switch</text>
+          <rect x="310" y="348" width="24" height="12" rx="3" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)" stroke-width="0.8"/>
+          <text x="340" y="358" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">Switch</text>
+          <rect x="310" y="366" width="24" height="12" rx="3" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" stroke-width="0.7"/>
+          <text x="340" y="376" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">Workstation</text>
+          <line x1="452" y1="354" x2="476" y2="354" stroke="#4a5568" stroke-width="0.8" stroke-dasharray="4 3"/>
+          <text x="482" y="358" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">Serial DTE</text>
+          <line x1="452" y1="372" x2="476" y2="372" stroke="#374151" stroke-width="0.8"/>
+          <text x="482" y="376" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">Copper cable</text>
+        </svg>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-val">4</div><div class="metric-lbl">Floors</div></div>
+        <div class="metric"><div class="metric-val">12</div><div class="metric-lbl">Workstations</div></div>
+        <div class="metric"><div class="metric-val">16</div><div class="metric-lbl">Network devices</div></div>
+      </div>
+    </div>
+
+    <!-- Hub demo -->
+    <div id="topo-hub" class="tab-panel">
+      <div class="card net-diagram">
+        <svg viewBox="0 0 500 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hub topology demo">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <text x="250" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#8b97ad" font-family="Inter,sans-serif" letter-spacing=".06em">HUB TOPOLOGY (BROADCAST)</text>
+          <rect x="200" y="108" width="100" height="32" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.4)" stroke-width="0.8"/>
+          <text x="250" y="128" text-anchor="middle" font-size="12" fill="#fcd34d" font-family="Inter,sans-serif" font-weight="500">Hub</text>
+          <!-- 6 PCs in a fan -->
+          <line x1="250" y1="108" x2="100" y2="50" stroke="#4a5568" stroke-width="0.8" marker-end="url(#arr2)"/>
+          <line x1="250" y1="108" x2="190" y2="42" stroke="#4a5568" stroke-width="0.8" marker-end="url(#arr2)"/>
+          <line x1="250" y1="108" x2="280" y2="42" stroke="#4a5568" stroke-width="0.8" marker-end="url(#arr2)"/>
+          <line x1="250" y1="108" x2="370" y2="50" stroke="#4a5568" stroke-width="0.8" marker-end="url(#arr2)"/>
+          <line x1="250" y1="140" x2="100" y2="195" stroke="#4a5568" stroke-width="0.8" marker-end="url(#arr2)"/>
+          <line x1="250" y1="140" x2="390" y2="195" stroke="#4a5568" stroke-width="0.8" marker-end="url(#arr2)"/>
+          <rect x="74" y="30" width="52" height="18" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="0.7"/>
+          <text x="100" y="43" text-anchor="middle" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">PC A</text>
+          <rect x="164" y="26" width="52" height="18" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="0.7"/>
+          <text x="190" y="39" text-anchor="middle" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">PC B</text>
+          <rect x="254" y="26" width="52" height="18" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="0.7"/>
+          <text x="280" y="39" text-anchor="middle" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">PC C</text>
+          <rect x="344" y="32" width="52" height="18" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="0.7"/>
+          <text x="370" y="45" text-anchor="middle" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">PC D</text>
+          <rect x="74" y="188" width="52" height="18" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="0.7"/>
+          <text x="100" y="201" text-anchor="middle" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">Printer</text>
+          <rect x="364" y="188" width="52" height="18" rx="3" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="0.7"/>
+          <text x="390" y="201" text-anchor="middle" font-size="9" fill="#8b97ad" font-family="Inter,sans-serif">TMS</text>
+          <!-- Broadcast note -->
+          <rect x="140" y="218" width="220" height="28" rx="5" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.2)" stroke-width="0.8"/>
+          <text x="250" y="236" text-anchor="middle" font-size="10" fill="#fca5a5" font-family="Inter,sans-serif">Hub broadcasts to ALL ports — inefficient</text>
+        </svg>
+      </div>
+      <div class="card" style="margin-top:12px; background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.2);">
+        <p style="font-size:13px; color:#fcd34d; font-weight:500; margin-bottom:6px;">Why we replaced hubs with switches</p>
+        <p style="font-size:12px; color:#8b97ad; line-height:1.7;">A hub broadcasts every frame to every connected port regardless of the destination MAC address. With 12+ workstations per floor this causes excessive collisions and wasted bandwidth. The bank network uses switches instead, which learn MAC addresses and forward frames only to the correct port.</p>
+      </div>
+    </div>
+
+    <!-- Router-to-router -->
+    <div id="topo-r2r" class="tab-panel">
+      <div class="card net-diagram">
+        <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Router to router serial DTE connection">
+          <defs>
+            <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <text x="250" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#8b97ad" font-family="Inter,sans-serif" letter-spacing=".06em">ROUTER-TO-ROUTER (SERIAL DTE)</text>
+          <!-- R1 -->
+          <rect x="50" y="74" width="120" height="52" rx="8" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="0.8"/>
+          <text x="110" y="97" text-anchor="middle" font-size="12" fill="#93c5fd" font-family="Inter,sans-serif" font-weight="500">Router R1</text>
+          <text x="110" y="113" text-anchor="middle" font-size="10" fill="#4a5568" font-family="Inter,sans-serif">192.168.1.1</text>
+          <!-- R2 -->
+          <rect x="330" y="74" width="120" height="52" rx="8" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="0.8"/>
+          <text x="390" y="97" text-anchor="middle" font-size="12" fill="#93c5fd" font-family="Inter,sans-serif" font-weight="500">Router R2</text>
+          <text x="390" y="113" text-anchor="middle" font-size="10" fill="#4a5568" font-family="Inter,sans-serif">192.168.2.1</text>
+          <!-- Serial link -->
+          <line x1="170" y1="100" x2="330" y2="100" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#arr3)"/>
+          <line x1="330" y1="100" x2="170" y2="100" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#arr3)"/>
+          <rect x="196" y="82" width="108" height="20" rx="4" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.25)" stroke-width="0.7"/>
+          <text x="250" y="96" text-anchor="middle" font-size="10" fill="#fcd34d" font-family="Inter,sans-serif">Serial DTE cable</text>
+          <!-- IPs -->
+          <text x="170" y="148" text-anchor="middle" font-size="10" fill="#4a5568" font-family="Inter,sans-serif">Se0/0: 10.0.0.1/30</text>
+          <text x="330" y="148" text-anchor="middle" font-size="10" fill="#4a5568" font-family="Inter,sans-serif">Se0/0: 10.0.0.2/30</text>
+          <text x="250" y="172" text-anchor="middle" font-size="11" fill="#5eead4" font-family="Inter,sans-serif">Full-duplex · Point-to-Point · WAN link</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── 2. Socket Programming Demo ───────────────────────────────── -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <span class="section-title">Socket Programming Demo</span>
+    </div>
+
+    <div class="sock-grid">
+      <div class="sock-panel">
+        <div class="sock-header">
+          <div class="sock-title">
+            <span class="sock-icon sock-icon-server">S</span> Bank Server
+          </div>
+          <span class="badge badge-idle" id="s-badge">Idle</span>
+        </div>
+        <p style="font-size:10px;color:var(--text3);margin:0 0 8px;font-family:var(--mono);">localhost:12345 · SOCK_STREAM</p>
+        <div class="log" id="s-log">
+          <p class="c-dim"># Ready to start…</p>
+        </div>
+      </div>
+      <div class="sock-panel">
+        <div class="sock-header">
+          <div class="sock-title">
+            <span class="sock-icon sock-icon-client">C</span> Bank Client
+          </div>
+          <span class="badge badge-idle" id="c-badge">Idle</span>
+        </div>
+        <p style="font-size:10px;color:var(--text3);margin:0 0 8px;font-family:var(--mono);">target: localhost:12345</p>
+        <div class="log" id="c-log">
+          <p class="c-dim"># Ready to connect…</p>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-size:11px;color:var(--text3);margin-bottom:6px;font-family:var(--mono);">Transaction payload</p>
+    <textarea class="msg-area" id="txn-msg">Transfer: ACC123 -> ACC456 | Amount: $5,000</textarea>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="run-sock" onclick="runSocket()">▶ Run demo</button>
+      <button class="btn" onclick="resetSocket()">↺ Reset</button>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── 3. Packet Simulation ──────────────────────────────────────── -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <span class="section-title">Packet Trace Simulation</span>
+    </div>
+    <div class="card">
+      <div class="select-row">
+        <select id="src-sel">
+          <option value="1">Floor 1 · PC2 — 192.168.1.2</option>
+          <option value="2">Floor 2 · PC5 — 192.168.2.2</option>
+          <option value="3">Floor 3 · PC8 — 192.168.3.2</option>
+          <option value="4">Floor 4 · PC11 — 192.168.4.2</option>
+        </select>
+        <span class="arrow-label">→</span>
+        <select id="dst-sel">
+          <option value="3">Floor 3 · PC8 — 192.168.3.2</option>
+          <option value="1">Floor 1 · PC2 — 192.168.1.2</option>
+          <option value="2">Floor 2 · PC5 — 192.168.2.2</option>
+          <option value="4">Floor 4 · PC11 — 192.168.4.2</option>
+        </select>
+      </div>
+      <button class="btn btn-primary ws-add-btn" id="pkt-btn" onclick="runPacket()" style="margin-bottom:16px;">▶ Send packet</button>
+      <div id="pkt-log" class="pkt-log">
+        <p style="font-size:12px;color:var(--text3);">Select source and destination, then click Send packet.</p>
+      </div>
+      <div id="pkt-metrics" style="display:none;" class="pkt-metrics">
+        <div class="metric"><div class="metric-val" id="pm-hops">—</div><div class="metric-lbl">Hops</div></div>
+        <div class="metric"><div class="metric-val" id="pm-lat">—</div><div class="metric-lbl">Latency</div></div>
+        <div class="metric"><div class="metric-val">TCP/IP</div><div class="metric-lbl">Protocol</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── 4. Wireshark Capture ──────────────────────────────────────── -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <span class="section-title">Wireshark Packet Capture</span>
+    </div>
+    <div class="card">
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px;">Simulated capture of the TCP handshake + bank transaction (filter: <span style="color:var(--blue);font-family:var(--mono);">tcp.port == 12345</span>)</p>
+      <div style="overflow-x:auto;">
+        <table class="ws-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th>
+            </tr>
+          </thead>
+          <tbody id="ws-body">
+            <tr><td>1</td><td>0.000000</td><td>192.168.1.2</td><td>192.168.3.2</td><td class="proto-syn">TCP</td><td>66</td><td class="proto-syn">54321 → 12345 [SYN] Seq=0 Win=64240</td></tr>
+            <tr><td>2</td><td>0.000812</td><td>192.168.3.2</td><td>192.168.1.2</td><td class="proto-syn">TCP</td><td>66</td><td class="proto-syn">12345 → 54321 [SYN, ACK] Seq=0 Ack=1</td></tr>
+            <tr><td>3</td><td>0.001204</td><td>192.168.1.2</td><td>192.168.3.2</td><td class="proto-ack">TCP</td><td>54</td><td class="proto-ack">54321 → 12345 [ACK] Seq=1 Ack=1 Win=64240</td></tr>
+            <tr><td>4</td><td>0.001890</td><td>192.168.1.2</td><td>192.168.3.2</td><td class="proto-data">TCP</td><td>98</td><td class="proto-data">54321 → 12345 [PSH, ACK] "Transfer: ACC123 -> ACC456…"</td></tr>
+            <tr><td>5</td><td>0.002701</td><td>192.168.3.2</td><td>192.168.1.2</td><td class="proto-ack">TCP</td><td>54</td><td class="proto-ack">12345 → 54321 [ACK] Seq=1 Ack=45</td></tr>
+            <tr><td>6</td><td>0.003415</td><td>192.168.3.2</td><td>192.168.1.2</td><td class="proto-data">TCP</td><td>82</td><td class="proto-data">12345 → 54321 [PSH, ACK] "ACK: Transaction received"</td></tr>
+            <tr><td>7</td><td>0.004102</td><td>192.168.1.2</td><td>192.168.3.2</td><td class="proto-ack">TCP</td><td>54</td><td class="proto-ack">54321 → 12345 [FIN, ACK] Seq=45 Ack=30</td></tr>
+            <tr><td>8</td><td>0.004780</td><td>192.168.3.2</td><td>192.168.1.2</td><td class="proto-ack">TCP</td><td>54</td><td class="proto-ack">12345 → 54321 [FIN, ACK] Seq=30 Ack=46</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══ FOOTER ══════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <p>Bank Networking Project &nbsp;·&nbsp; Amrita School of Engineering, Bangalore</p>
+  <p style="margin-top:6px;">Pulipati Kushank (CSE20132) &nbsp;·&nbsp; Roshan Vasu (CSE20141) &nbsp;·&nbsp; Rupak NS (CSE20142)</p>
+</footer>
+
+<script>
+// ─── Tab switching ────────────────────────────────────────────
+function switchTab(group, name) {
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(p => p.classList.remove('active'));
+  document.querySelectorAll(`.tab-btn`).forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${group}'`)) b.classList.remove('active');
+  });
+  document.getElementById(`${group}-${name}`).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── Socket demo ─────────────────────────────────────────────
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function setLog(id, lines) {
+  document.getElementById(id).innerHTML = lines.map(([cls, t]) =>
+    `<p class="${cls}" style="margin:0">${t}</p>`).join('');
+}
+function setBadge(id, cls, text) {
+  const b = document.getElementById(id);
+  b.className = 'badge ' + cls;
+  b.textContent = text;
+}
+
+function resetSocket() {
+  setLog('s-log', [['c-dim', '# Ready to start…']]);
+  setLog('c-log', [['c-dim', '# Ready to connect…']]);
+  setBadge('s-badge', 'badge-idle', 'Idle');
+  setBadge('c-badge', 'badge-idle', 'Idle');
+  document.getElementById('run-sock').disabled = false;
+}
+
+async function runSocket() {
+  document.getElementById('run-sock').disabled = true;
+  const msg = document.getElementById('txn-msg').value.trim() || 'Hello from client!';
+  const short = msg.length > 38 ? msg.slice(0, 38) + '…' : msg;
+
+  setLog('s-log', [['c-dim', '# Initialising…']]);
+  setLog('c-log', [['c-dim', '# Waiting for server…']]);
+  await sleep(350);
+
+  setLog('s-log', [
+    ['c-blue', 'server_socket = socket(AF_INET, SOCK_STREAM)'],
+    ['c-dim',  'server_socket.bind(("localhost", 12345))'],
+    ['c-green','server_socket.listen(5)'],
+    ['c-green','[✓] Waiting for connections…'],
+  ]);
+  setBadge('s-badge', 'badge-active', 'Listening');
+  await sleep(850);
+
+  setLog('c-log', [
+    ['c-blue', 'client_socket = socket(AF_INET, SOCK_STREAM)'],
+    ['c-amber','client_socket.connect(("localhost", 12345))'],
+  ]);
+  setBadge('c-badge', 'badge-connect', 'Connecting…');
+  await sleep(650);
+
+  setLog('s-log', [
+    ['c-blue', 'server_socket = socket(AF_INET, SOCK_STREAM)'],
+    ['c-dim',  'server_socket.bind(("localhost", 12345))'],
+    ['c-green','server_socket.listen(5)'],
+    ['c-green','[✓] Waiting for connections…'],
+    ['c-green','[+] Connected: ("127.0.0.1", 54321)'],
+  ]);
+  setBadge('c-badge', 'badge-active', 'Connected');
+  await sleep(550);
+
+  setLog('c-log', [
+    ['c-blue', 'client_socket = socket(AF_INET, SOCK_STREAM)'],
+    ['c-amber','client_socket.connect(("localhost", 12345))'],
+    ['c-green','[+] Connected to server'],
+    ['c-blue', `client_socket.send("${short}".encode())`],
+    ['c-green',`[>] Sent: "${short}"`],
+  ]);
+  await sleep(650);
+
+  setLog('s-log', [
+    ['c-blue', 'server_socket = socket(AF_INET, SOCK_STREAM)'],
+    ['c-dim',  'server_socket.bind(("localhost", 12345))'],
+    ['c-green','[+] Connected: ("127.0.0.1", 54321)'],
+    ['c-amber',`[>] Received: "${short}"`],
+    ['c-blue', 'client_socket.send("ACK: …".encode())'],
+    ['c-green','[<] ACK sent to client'],
+  ]);
+  await sleep(650);
+
+  setLog('c-log', [
+    ['c-blue', 'client_socket = socket(AF_INET, SOCK_STREAM)'],
+    ['c-amber','client_socket.connect(("localhost", 12345))'],
+    ['c-green','[+] Connected to server'],
+    ['c-blue', `client_socket.send("${short}".encode())`],
+    ['c-green',`[>] Sent: "${short}"`],
+    ['c-green','[<] Received: "ACK: Transaction received"'],
+    ['c-dim',  'client_socket.close()'],
+  ]);
+  setBadge('s-badge', 'badge-done', 'Done');
+  setBadge('c-badge', 'badge-done', 'Done');
+  document.getElementById('run-sock').disabled = false;
+}
+
+// ─── Packet simulation ────────────────────────────────────────
+const floorInfo = {
+  1: { name:'Floor 1', ip:'192.168.1.2', sw:'SW1', mls:'MLS1', router:'R1' },
+  2: { name:'Floor 2', ip:'192.168.2.2', sw:'SW2', mls:'MLS2', router:'R2' },
+  3: { name:'Floor 3', ip:'192.168.3.2', sw:'SW3', mls:'MLS3', router:'R3' },
+  4: { name:'Floor 4', ip:'192.168.4.2', sw:'SW4', mls:'MLS4', router:'R4' },
+};
+
+async function runPacket() {
+  const src = parseInt(document.getElementById('src-sel').value);
+  const dst = parseInt(document.getElementById('dst-sel').value);
+  if (src === dst) { alert('Choose different source and destination floors.'); return; }
+  const s = floorInfo[src], d = floorInfo[dst];
+  document.getElementById('pkt-btn').disabled = true;
+  document.getElementById('pkt-metrics').style.display = 'none';
+
+  const steps = [
+    ['dot-blue',  `PC (${s.ip})`, `Packet created · Destination: ${d.ip}`],
+    ['dot-amber', s.sw,           `MAC table lookup → forward upstream to ${s.mls}`],
+    ['dot-amber', s.mls,          `Routing table hit → forward to ${s.router}`],
+    ['dot-blue',  s.router,       `Serial DTE link → egress to WAN / Internet`],
+    ['dot-blue',  d.router,       `Ingress from WAN → routing table → ${d.mls}`],
+    ['dot-amber', d.mls,          `Routing table hit → forward to ${d.sw}`],
+    ['dot-amber', d.sw,           `MAC table lookup → forward to destination PC`],
+    ['dot-green', `PC (${d.ip})`, `Packet delivered · TTL intact · Connection established`],
+  ];
+
+  const log = document.getElementById('pkt-log');
+  log.innerHTML = '';
+  for (const [dotCls, device, detail] of steps) {
+    await sleep(340);
+    const div = document.createElement('div');
+    div.className = 'pkt-step';
+    const isLast = device.includes(d.ip);
+    div.innerHTML = `
+      <div class="pkt-dot ${dotCls}">${device[0]}</div>
+      <div>
+        <div class="pkt-device">${device}${isLast ? ' <span style="font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(34,197,94,0.12);color:#22c55e;margin-left:6px;">Delivered</span>' : ''}</div>
+        <div class="pkt-detail">${detail}</div>
+      </div>`;
+    log.appendChild(div);
+    await sleep(20);
+    div.classList.add('visible');
+  }
+
+  document.getElementById('pm-hops').textContent = '7';
+  document.getElementById('pm-lat').textContent = '~4 ms';
+  document.getElementById('pkt-metrics').style.display = 'grid';
+  document.getElementById('pkt-btn').disabled = false;
+}
+</script>
+</body>
+</html>

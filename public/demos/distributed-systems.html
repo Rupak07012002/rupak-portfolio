@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distributed Systems Lab — Portfolio Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0e0e10;
+    --bg2:      #16161a;
+    --bg3:      #1e1e24;
+    --border:   #2a2a35;
+    --muted:    #5a5a72;
+    --text:     #c8c8d8;
+    --bright:   #eaeaf4;
+    --accent:   #00d4b4;
+    --accent2:  #005f52;
+    --amber:    #f0a855;
+    --red:      #e06c75;
+    --blue:     #61afef;
+    --green:    #98c379;
+    --purple:   #c678dd;
+    --mono:     'JetBrains Mono', monospace;
+    --sans:     'Inter', sans-serif;
+    --radius:   8px;
+    --radius-lg: 14px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-eyebrow::before { content: '~/'; color: var(--muted); }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 600;
+    color: var(--bright);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    margin-bottom: 16px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 540px;
+    margin-bottom: 32px;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tag.hi { border-color: var(--accent2); color: var(--accent); background: rgba(0,212,180,.06); }
+
+  /* ── Terminal command ── */
+  .terminal-hero {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    max-width: 620px;
+  }
+  .terminal-bar {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: #e06c75; }
+  .dot.y { background: #f0a855; }
+  .dot.g { background: #98c379; }
+  .terminal-bar span {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .terminal-body {
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    min-height: 110px;
+  }
+  .terminal-body .ps1 { color: var(--accent); }
+  .terminal-body .cmd { color: var(--bright); }
+  .terminal-body .out { color: var(--text); }
+  .terminal-body .ok  { color: var(--green); }
+  .terminal-body .inf { color: var(--blue); }
+  .terminal-body .err { color: var(--red); }
+  .cursor {
+    display: inline-block; width: 7px; height: 14px;
+    background: var(--accent); vertical-align: -2px;
+    animation: blink .9s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── Section ── */
+  .section { padding: 52px 0; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--bright);
+    margin-bottom: 6px;
+    letter-spacing: -.01em;
+  }
+  .section-desc { color: var(--muted); font-size: 14px; max-width: 540px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-header .title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--bright);
+  }
+  .card-header .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+    font-family: var(--mono);
+  }
+  .card-body { padding: 18px; }
+
+  /* ── RPC ── */
+  .rpc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media(max-width:600px){ .rpc-grid { grid-template-columns:1fr; } }
+  .field-label {
+    font-size: 11.5px;
+    font-family: var(--mono);
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  select, input[type=number], input[type=text] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--bright);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color .15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .btn:hover { background: rgba(0,212,180,.1); }
+  .btn:active { transform: scale(0.98); }
+  .btn svg { width:15px; height:15px; flex-shrink:0; }
+  .terminal-out {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    min-height: 72px;
+    margin-top: 14px;
+  }
+
+  /* ── MPI visualiser ── */
+  .proc-row {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0;
+    flex-wrap: wrap;
+  }
+  .proc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 64px;
+    padding: 10px 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    transition: all .25s;
+    position: relative;
+  }
+  .proc.master { border-color: var(--accent2); background: rgba(0,212,180,.05); }
+  .proc.working { border-color: var(--amber); background: rgba(240,168,85,.06); }
+  .proc.done    { border-color: var(--green);  background: rgba(152,195,121,.06); }
+  .proc .prank  { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--bright); }
+  .proc .prole  { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+  .proc .pstatus { font-size: 10px; margin-top: 1px; font-family: var(--mono); }
+  .proc.master .pstatus { color: var(--accent); }
+  .proc.working .pstatus { color: var(--amber); }
+  .proc.done    .pstatus { color: var(--green); }
+
+  /* msg arrows */
+  .msg-flow { position: relative; height: 36px; margin: 2px 0 6px; overflow: hidden; }
+  .msg-arrow {
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    height: 1px;
+    background: var(--accent);
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .msg-arrow::after {
+    content: '';
+    width: 6px; height: 6px;
+    border-top: 1.5px solid var(--accent);
+    border-right: 1.5px solid var(--accent);
+    transform: rotate(45deg) translateY(-1px);
+    flex-shrink: 0;
+  }
+  .msg-label {
+    position: absolute;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    white-space: nowrap;
+    opacity: 0;
+  }
+  @keyframes shoot { 0%{width:0;opacity:1} 80%{opacity:1} 100%{width:var(--w);opacity:0} }
+  @keyframes fadeLabel { 0%,100%{opacity:0} 30%,70%{opacity:1} }
+
+  /* ── MPI controls ── */
+  .mpi-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  .mpi-controls > div { flex: 1; min-width: 150px; }
+  .mpi-controls > div:last-child { flex: none; }
+
+  /* ── Architecture diagram ── */
+  .arch-svg { width: 100%; border-radius: var(--radius); overflow: hidden; display: block; }
+
+  /* ── Stats row ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+  }
+  .stat .s-val {
+    font-size: 22px;
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+  .stat .s-key {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-top: 1px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    padding: 32px 0 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  footer .names { font-size: 13px; color: var(--muted); }
+  footer .names strong { color: var(--text); }
+  .gh-link {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent); text-decoration: none;
+    border: 1px solid var(--accent2);
+    padding: 7px 14px; border-radius: var(--radius);
+    transition: background .15s;
+  }
+  .gh-link:hover { background: rgba(0,212,180,.08); }
+  .gh-link svg { width:15px; height:15px; }
+
+  /* ── Utility ── */
+  .gap-top { margin-top: 20px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .flex-1 { flex:1; }
+  .info-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(97,175,239,.12);
+    color: var(--blue);
+    border: 1px solid rgba(97,175,239,.2);
+  }
+  @media(max-width:500px){ .stats{grid-template-columns:1fr 1fr;} }
+  @media(prefers-reduced-motion:reduce){ *, *::before, *::after { animation-duration:0.01ms !important; } }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-eyebrow">distributed-systems-lab</div>
+    <h1>Parallel &amp; Distributed<br>Computing in <em>Python</em></h1>
+    <p class="hero-sub">RPC calculator over Pyro4 and 13 MPI programs — spanning point-to-point messaging, collective operations, and performance measurement.</p>
+    <div class="hero-meta">
+      <span class="tag hi">Python 3</span>
+      <span class="tag hi">mpi4py</span>
+      <span class="tag hi">Pyro4</span>
+      <span class="tag">OpenMPI</span>
+      <span class="tag">NumPy</span>
+      <span class="tag">Distributed Systems</span>
+    </div>
+
+    <div class="terminal-hero">
+      <div class="terminal-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span>bash — ds-lab</span>
+      </div>
+      <div class="terminal-body" id="hero-term">
+        <span class="ps1">kushank@node0:~/ds-lab$ </span><span class="cmd" id="hero-cmd"></span><span class="cursor" id="hero-cursor"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- RPC CALCULATOR -->
+  <section class="section">
+    <div class="section-label">Experiment 01</div>
+    <h2 class="section-title">RPC Calculator</h2>
+    <p class="section-desc">A Pyro4 daemon exposes a <code style="font-family:var(--mono);color:var(--accent)">Calculator</code> object. The client holds a transparent proxy — calling <code style="font-family:var(--mono);color:var(--accent)">calc.add(x, y)</code> executes on the server over the network.</p>
+
+    <div class="card gap-top">
+      <div class="card-header">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px;color:var(--accent)"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 10h6M10 7v6"/></svg>
+        <span class="title">Live demo</span>
+        <span class="subtitle">Pyro4 · localhost</span>
+      </div>
+      <div class="card-body">
+        <div class="rpc-grid">
+          <div>
+            <div class="field-label">// operation</div>
+            <select id="rpc-op" onchange="rpcUpdateInputs()">
+              <option value="add">add(x, y)</option>
+              <option value="subtract">subtract(x, y)</option>
+              <option value="multiply">multiply(x, y)</option>
+              <option value="divide">divide(x, y)</option>
+              <option value="power">power(base, exp)</option>
+              <option value="square_root">square_root(x)</option>
+              <option value="absolute">absolute(x)</option>
+              <option value="negate">negate(x)</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label" id="rpc-l1">// x</div>
+            <input type="number" id="rpc-x" value="12">
+          </div>
+          <div id="rpc-y-wrap">
+            <div class="field-label" id="rpc-l2">// y</div>
+            <input type="number" id="rpc-y" value="4">
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn" onclick="runRPC()">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2l10 6-10 6V2z"/></svg>
+              call RPC
+            </button>
+          </div>
+        </div>
+        <div class="terminal-out" id="rpc-out">
+          <span style="color:var(--muted)"># Select an operation above and click call RPC</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- code split -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;" class="code-split">
+      <div class="card">
+        <div class="card-header">
+          <span class="title">server.py</span>
+          <span class="subtitle">Pyro4.expose</span>
+        </div>
+        <div class="card-body">
+<pre style="font-family:var(--mono);font-size:12px;line-height:1.75;overflow-x:auto"><span style="color:var(--purple)">@Pyro4.expose</span>
+<span style="color:var(--blue)">class</span> <span style="color:var(--amber)">Calculator</span>:
+  <span style="color:var(--blue)">def</span> <span style="color:var(--green)">add</span>(self, x, y):
+    <span style="color:var(--blue)">return</span> x + y
+
+  <span style="color:var(--blue)">def</span> <span style="color:var(--green)">divide</span>(self, x, y):
+    <span style="color:var(--blue)">if</span> y == <span style="color:var(--amber)">0</span>:
+      <span style="color:var(--blue)">raise</span> ValueError(...)
+    <span style="color:var(--blue)">return</span> x / y
+
+daemon = Pyro4.Daemon()
+uri = daemon.register(Calculator)
+daemon.requestLoop()</pre>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="title">client.py</span>
+          <span class="subtitle">Proxy call</span>
+        </div>
+        <div class="card-body">
+<pre style="font-family:var(--mono);font-size:12px;line-height:1.75;overflow-x:auto"><span style="color:var(--muted)"># Connect via URI from server</span>
+uri = <span style="color:var(--green)">"PYRO:obj_xxx
+    @localhost:PORT"</span>
+calc = Pyro4.Proxy(uri)
+
+<span style="color:var(--muted)"># Remote call — runs on server</span>
+result = calc.<span style="color:var(--accent)">add</span>(<span style="color:var(--amber)">10</span>, <span style="color:var(--amber)">5</span>)
+<span style="color:var(--blue)">print</span>(<span style="color:var(--green)">"Result:"</span>, result)
+<span style="color:var(--muted)"># → Result: 15.0</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MPI PROGRAMS -->
+  <section class="section">
+    <div class="section-label">Experiment 02</div>
+    <h2 class="section-title">MPI Programs</h2>
+    <p class="section-desc">13 parallel programs using mpi4py. Each spawns N processes that coordinate via message passing. Select a program to watch a simulated run with live process state.</p>
+
+    <div class="card gap-top">
+      <div class="card-header">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px;color:var(--accent)"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg>
+        <span class="title">Parallel execution visualiser</span>
+        <span class="subtitle" id="mpi-badge">mpirun</span>
+      </div>
+      <div class="card-body">
+        <div class="mpi-controls">
+          <div class="flex-1">
+            <div class="field-label">// program</div>
+            <select id="mpi-prog" onchange="mpiSelectChange()">
+              <option value="script">basic_mpi/script.py — hello world</option>
+              <option value="sum23">sum_even_odd/sum23.py — even/odd sums</option>
+              <option value="vowcons">vowels_consonants/vowcons.py</option>
+              <option value="factorial">factorial/factorial2p.py</option>
+              <option value="matrixsum">matrix_sum/matrixsum.py</option>
+              <option value="randsum">random_sum/randsum.py</option>
+              <option value="evnsquare">even_square/evnsquare.py</option>
+              <option value="bcast">broadcast_sort/bcast.py</option>
+              <option value="evnprocesssum">even_process_sum/evnprocesssum.py</option>
+              <option value="dandc">divide_and_conquer/d_and_c_sum.py</option>
+              <option value="sendrecv">send_receive/sendrecv.py</option>
+              <option value="speedup">speedup/speedup.py</option>
+              <option value="imagerotate">image_rotate/image_rotate.py</option>
+            </select>
+          </div>
+          <div style="width:110px;">
+            <div class="field-label">// processes</div>
+            <input type="number" id="mpi-n" value="3" min="2" max="8">
+          </div>
+          <div>
+            <button class="btn" onclick="runMPI()">
+              <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2l10 6-10 6V2z"/></svg>
+              mpirun
+            </button>
+          </div>
+        </div>
+
+        <!-- Process boxes -->
+        <div class="proc-row" id="proc-row"></div>
+        <!-- Message flow canvas -->
+        <div class="msg-flow" id="msg-flow"></div>
+        <!-- Terminal -->
+        <div class="terminal-out" id="mpi-out" style="min-height:100px">
+          <span style="color:var(--muted)"># Click mpirun to simulate execution</span>
+        </div>
+        <!-- Stats (shown after run) -->
+        <div class="stats" id="mpi-stats" style="display:none">
+          <div class="stat"><div class="s-val" id="st-n">-</div><div class="s-key">processes</div></div>
+          <div class="stat"><div class="s-val" id="st-sp">-</div><div class="s-key">speedup</div></div>
+          <div class="stat"><div class="s-val" id="st-ef">-</div><div class="s-key">efficiency</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="section">
+    <div class="section-label">Overview</div>
+    <h2 class="section-title">Architecture</h2>
+    <p class="section-desc">Two independent distributed computing paradigms sharing a single repository.</p>
+
+    <div style="margin-top:20px">
+      <svg class="arch-svg" viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M2 2L8 5L2 8" fill="none" stroke="#00d4b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M2 2L8 5L2 8" fill="none" stroke="#5a5a72" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- RPC block -->
+        <rect x="20" y="20" width="380" height="280" rx="12" fill="#12121a" stroke="#2a2a35" stroke-width="1"/>
+        <text x="40" y="50" font-family="JetBrains Mono, monospace" font-size="11" fill="#00d4b4" letter-spacing="1">EXPERIMENT 01</text>
+        <text x="40" y="72" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#eaeaf4">RPC Calculator</text>
+        <text x="40" y="90" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">Pyro4 · client-server</text>
+
+        <!-- server box -->
+        <rect x="40" y="110" width="140" height="72" rx="8" fill="#0e0e10" stroke="#2a2a35" stroke-width="1"/>
+        <text x="110" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#eaeaf4">server.py</text>
+        <text x="110" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">Calculator</text>
+        <text x="110" y="169" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">class</text>
+
+        <!-- client box -->
+        <rect x="230" y="110" width="140" height="72" rx="8" fill="#0e0e10" stroke="#2a2a35" stroke-width="1"/>
+        <text x="300" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#eaeaf4">client.py</text>
+        <text x="300" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">Pyro4</text>
+        <text x="300" y="169" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">.Proxy</text>
+
+        <!-- arrows -->
+        <line x1="180" y1="140" x2="228" y2="140" stroke="#00d4b4" stroke-width="1" marker-end="url(#ah)"/>
+        <line x1="230" y1="158" x2="182" y2="158" stroke="#5a5a72" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#ahg)"/>
+        <text x="205" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#00d4b4">invoke</text>
+        <text x="205" y="173" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#5a5a72">result</text>
+
+        <!-- ops list -->
+        <rect x="40" y="204" width="330" height="76" rx="8" fill="#0e0e10" stroke="#2a2a35" stroke-width="1"/>
+        <text x="56" y="224" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">Operations:</text>
+        <text x="56" y="242" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">add · subtract · multiply · divide</text>
+        <text x="56" y="259" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">power · square_root · absolute · negate</text>
+
+        <!-- MPI block -->
+        <rect x="480" y="20" width="380" height="280" rx="12" fill="#12121a" stroke="#2a2a35" stroke-width="1"/>
+        <text x="500" y="50" font-family="JetBrains Mono, monospace" font-size="11" fill="#00d4b4" letter-spacing="1">EXPERIMENT 02</text>
+        <text x="500" y="72" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#eaeaf4">MPI Programs</text>
+        <text x="500" y="90" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">mpi4py · 13 programs</text>
+
+        <!-- P2P -->
+        <rect x="500" y="110" width="160" height="46" rx="8" fill="#0e0e10" stroke="#2a2a35" stroke-width="1"/>
+        <text x="580" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">Point-to-point</text>
+        <text x="580" y="149" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a72">send · recv · sendrecv</text>
+
+        <!-- collective -->
+        <rect x="680" y="110" width="160" height="46" rx="8" fill="#0e0e10" stroke="#2a2a35" stroke-width="1"/>
+        <text x="760" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">Collective ops</text>
+        <text x="760" y="149" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a72">bcast · reduce · scatter</text>
+
+        <!-- program list -->
+        <rect x="500" y="176" width="340" height="104" rx="8" fill="#0e0e10" stroke="#2a2a35" stroke-width="1"/>
+        <text x="516" y="196" font-family="JetBrains Mono, monospace" font-size="11" fill="#5a5a72">13 programs:</text>
+        <text x="516" y="214" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">script · sum23 · vowcons · factorial</text>
+        <text x="516" y="231" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">matrixsum · randsum · evnsquare</text>
+        <text x="516" y="248" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">bcast · evnprocesssum · d_and_c_sum</text>
+        <text x="516" y="265" font-family="JetBrains Mono, monospace" font-size="11" fill="#c8c8d8">sendrecv · speedup · image_rotate</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- PROGRAMS TABLE -->
+  <section class="section">
+    <div class="section-label">Reference</div>
+    <h2 class="section-title">All 13 MPI programs</h2>
+    <p class="section-desc">Every program, its communication pattern, and how to run it.</p>
+
+    <div class="card gap-top" style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border)">
+            <th style="padding:12px 16px;text-align:left;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400">file</th>
+            <th style="padding:12px 16px;text-align:left;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400">pattern</th>
+            <th style="padding:12px 16px;text-align:left;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400">run</th>
+          </tr>
+        </thead>
+        <tbody id="prog-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="names">
+      <strong>Kushank P</strong> &nbsp;·&nbsp; <strong>Roshan V M</strong> &nbsp;·&nbsp; <strong>Rupak N S</strong><br>
+      <span style="font-size:12px">Distributed Systems Lab · CSE</span>
+    </div>
+    <a href="https://github.com" class="gh-link">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 012 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      View on GitHub
+    </a>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+/* ─────────────── Hero Typewriter ─────────────── */
+const sequences = [
+  {cmd: 'mpirun -n 4 python mpi_programs/broadcast_sort/bcast.py', delay: 80,
+   out: [
+    {t:'<span style="color:#98c379">Sorted numbers: [1, 2, 3, ... 998, 999, 1000]</span>'},
+    {t:'<span style="color:#61afef">Speedup: 2.31x  Efficiency: 0.78</span>'}
+   ]},
+  {cmd: 'python rpc_calculator/server.py', delay: 80,
+   out: [{t:'<span style="color:#98c379">Server ready. URI = PYRO:obj_44e840@localhost:49980</span>'}]},
+  {cmd: 'mpirun -n 3 python mpi_programs/sum_even_odd/sum23.py', delay: 80,
+   out: [
+    {t:'<span style="color:#98c379">Sum of Even Numbers 12</span>'},
+    {t:'<span style="color:#98c379">Sum of ODD Numbers 9</span>'}
+   ]}
+];
+let seqIdx = 0, charIdx = 0, lineIdx = 0;
+const heroCmd = document.getElementById('hero-cmd');
+const heroTerm = document.getElementById('hero-term');
+
+function typeHero() {
+  const seq = sequences[seqIdx];
+  if (charIdx < seq.cmd.length) {
+    heroCmd.textContent += seq.cmd[charIdx++];
+    setTimeout(typeHero, seq.delay + Math.random()*30);
+  } else {
+    setTimeout(showOutput, 400);
+  }
+}
+function showOutput() {
+  const seq = sequences[seqIdx];
+  if (lineIdx < seq.out.length) {
+    const d = document.createElement('div');
+    d.innerHTML = seq.out[lineIdx++].t;
+    const cur = document.getElementById('hero-cursor');
+    heroTerm.insertBefore(d, cur);
+    setTimeout(showOutput, 280);
+  } else {
+    setTimeout(nextSeq, 1800);
+  }
+}
+function nextSeq() {
+  seqIdx = (seqIdx + 1) % sequences.length;
+  charIdx = 0; lineIdx = 0;
+  heroCmd.textContent = '';
+  while (heroTerm.children.length > 1) heroTerm.removeChild(heroTerm.children[0]);
+  setTimeout(typeHero, 300);
+}
+setTimeout(typeHero, 800);
+
+/* ─────────────── RPC ─────────────── */
+function rpcUpdateInputs() {
+  const op = document.getElementById('rpc-op').value;
+  const yw = document.getElementById('rpc-y-wrap');
+  const l1 = document.getElementById('rpc-l1');
+  const l2 = document.getElementById('rpc-l2');
+  if (['square_root','absolute','negate'].includes(op)) {
+    yw.style.display = 'none'; l1.textContent = '// x';
+  } else if (op === 'power') {
+    yw.style.display = ''; l1.textContent = '// base'; l2.textContent = '// exponent';
+  } else {
+    yw.style.display = ''; l1.textContent = '// x'; l2.textContent = '// y';
+  }
+}
+function runRPC() {
+  const op = document.getElementById('rpc-op').value;
+  const x = parseFloat(document.getElementById('rpc-x').value) || 0;
+  const y = parseFloat(document.getElementById('rpc-y').value) || 0;
+  let result, err = null;
+  if(op==='add') result=x+y;
+  else if(op==='subtract') result=x-y;
+  else if(op==='multiply') result=x*y;
+  else if(op==='divide') { if(y===0){err='ValueError: Cannot divide by zero';} else result=x/y; }
+  else if(op==='power') result=Math.pow(x,y);
+  else if(op==='square_root') result=Math.sqrt(x);
+  else if(op==='absolute') result=Math.abs(x);
+  else if(op==='negate') result=-x;
+  const r = (result!==undefined) ? Math.round(result*1e6)/1e6 : null;
+  const arg = ['square_root','absolute','negate'].includes(op) ? x : `${x}, ${y}`;
+  document.getElementById('rpc-out').innerHTML =
+    `<span style="color:var(--muted)">>>> </span><span style="color:#eaeaf4">calc.${op}(${arg})</span>\n` +
+    (err
+      ? `<span style="color:var(--red)">${err}</span>`
+      : `<span style="color:var(--green)">Result: ${r}</span>\n<span style="color:var(--muted)">  ↳ executed on server via Pyro4 RPC</span>`);
+}
+
+/* ─────────────── MPI Programs ─────────────── */
+const programs = {
+  script:        {n:4, label:'mpirun -n 4 python mpi_programs/basic_mpi/script.py'},
+  sum23:         {n:3, label:'mpirun -n 3 python mpi_programs/sum_even_odd/sum23.py'},
+  vowcons:       {n:3, label:'mpirun -n 3 python mpi_programs/vowels_consonants/vowcons.py'},
+  factorial:     {n:2, label:'mpirun -n 2 python mpi_programs/factorial/factorial2p.py'},
+  matrixsum:     {n:4, label:'mpirun -n 4 python mpi_programs/matrix_sum/matrixsum.py'},
+  randsum:       {n:2, label:'mpirun -n 2 python mpi_programs/random_sum/randsum.py'},
+  evnsquare:     {n:4, label:'mpirun -n 4 python mpi_programs/even_square/evnsquare.py'},
+  bcast:         {n:4, label:'mpirun -n 4 python mpi_programs/broadcast_sort/bcast.py'},
+  evnprocesssum: {n:4, label:'mpirun -n 4 python mpi_programs/even_process_sum/evnprocesssum.py'},
+  dandc:         {n:4, label:'mpirun -n 4 python mpi_programs/divide_and_conquer/d_and_c_sum.py'},
+  sendrecv:      {n:6, label:'mpirun -n 6 python mpi_programs/send_receive/sendrecv.py'},
+  speedup:       {n:3, label:'mpirun -n 3 python mpi_programs/speedup/speedup.py'},
+  imagerotate:   {n:4, label:'mpirun -n 4 python mpi_programs/image_rotate/image_rotate.py'},
+};
+
+function mpiSelectChange() {
+  const p = document.getElementById('mpi-prog').value;
+  if(programs[p]) document.getElementById('mpi-n').value = programs[p].n;
+  renderProcs(parseInt(document.getElementById('mpi-n').value)||3, []);
+}
+
+function renderProcs(n, states) {
+  const row = document.getElementById('proc-row');
+  row.innerHTML = '';
+  for(let i=0;i<n;i++){
+    const st = states[i] || 'idle';
+    const d = document.createElement('div');
+    d.className = 'proc' + (i===0?' master':'') + (st==='working'?' working':'') + (st==='done'?' done':'');
+    d.id = 'proc-'+i;
+    d.innerHTML = `<span class="prank">P${i}</span><span class="prole">${i===0?'master':'worker'}</span><span class="pstatus">${i===0?'master':st==='working'?'running':st==='done'?'done':'idle'}</span>`;
+    row.appendChild(d);
+  }
+}
+
+function animateMsg(fromPct, toPct, label, delay) {
+  const flow = document.getElementById('msg-flow');
+  const W = flow.offsetWidth || 600;
+  const left = fromPct * W;
+  const right = toPct * W;
+  const width = Math.abs(right - left);
+  setTimeout(()=>{
+    const arr = document.createElement('div');
+    arr.className = 'msg-arrow';
+    arr.style.left = Math.min(left,right)+'px';
+    arr.style.setProperty('--w', width+'px');
+    arr.style.animation = `shoot .6s ease-out forwards`;
+    const lbl = document.createElement('div');
+    lbl.className = 'msg-label';
+    lbl.textContent = label;
+    lbl.style.left = (Math.min(left,right) + width/2 - 20)+'px';
+    lbl.style.animation = 'fadeLabel .7s ease forwards';
+    flow.appendChild(arr);
+    flow.appendChild(lbl);
+    setTimeout(()=>{ arr.remove(); lbl.remove(); }, 800);
+  }, delay);
+}
+
+function addLine(html, delay, term='mpi-out') {
+  return new Promise(res => setTimeout(()=>{
+    const el = document.getElementById(term);
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+    res();
+  }, delay));
+}
+
+function setProc(idx, state) {
+  const el = document.getElementById('proc-'+idx);
+  if(!el) return;
+  el.className = 'proc' + (idx===0?' master':'') + (state==='working'?' working':'') + (state==='done'?' done':'');
+  el.querySelector('.pstatus').textContent = idx===0?'master':state==='working'?'running':state==='done'?'done':'idle';
+}
+
+async function runMPI() {
+  const prog = document.getElementById('mpi-prog').value;
+  const n = Math.min(Math.max(parseInt(document.getElementById('mpi-n').value)||3,2),8);
+  document.getElementById('mpi-out').innerHTML = '';
+  document.getElementById('mpi-stats').style.display = 'none';
+  document.getElementById('mpi-badge').textContent = programs[prog]?.label?.split(' ').slice(0,4).join(' ') || 'mpirun';
+  renderProcs(n, []);
+
+  const G = (c,t)=>`<span style="color:${c}">${t}</span>`;
+  const muted=v=>G('var(--muted)',v), ok=v=>G('var(--green)',v), inf=v=>G('var(--blue)',v), warn=v=>G('var(--amber)',v), err=v=>G('var(--red)',v), bright=v=>G('#eaeaf4',v);
+  let base=0;
+  const T = (ms)=>{ const v=base+ms; base+=ms; return v; };
+
+  if(prog==='script'){
+    await addLine(`${muted('$')} ${bright('mpirun -n '+n+' python mpi_programs/basic_mpi/script.py')}`,T(0));
+    for(let i=0;i<n;i++){ setProc(i,'working'); await addLine(i===0?inf('inside parent process 0'):muted('Inside child process '+i),T(180)); }
+    for(let i=0;i<n;i++) await addLine(ok(`Hello I am rank ${i} of ${n} with name node${i%2}`),T(120));
+    for(let i=0;i<n;i++) setProc(i,'done');
+
+  } else if(prog==='sum23'){
+    await addLine(`${muted('$')} ${bright('mpirun -n 3 python mpi_programs/sum_even_odd/sum23.py')}`,T(0));
+    setProc(0,'working');
+    await addLine(muted('P0: broadcasting [1,2,3,4,5,6] → P1, P2'),T(200));
+    animateMsg(0,.33,'[1..6]',base); animateMsg(0,.66,'[1..6]',base+150);
+    setProc(1,'working'); setProc(2,'working');
+    await addLine(muted('P1: summing even numbers...'),T(500));
+    await addLine(muted('P2: summing odd numbers...'),T(300));
+    animateMsg(.33,0,'12',T(200)); animateMsg(.66,0,'9',100);
+    await addLine(ok('Sum of Even Numbers 12'),T(500));
+    await addLine(ok('Sum of ODD Numbers 9'),T(100));
+    for(let i=0;i<3;i++) setProc(i,'done');
+
+  } else if(prog==='vowcons'){
+    await addLine(`${muted('$')} ${bright('mpirun -n 3 python mpi_programs/vowels_consonants/vowcons.py')}`,T(0));
+    setProc(0,'working');
+    await addLine(muted('P0: sending "Kushank" → P1, P2'),T(200));
+    animateMsg(0,.33,'"Kushank"',base); animateMsg(0,.66,'"Kushank"',base+150);
+    setProc(1,'working'); setProc(2,'working');
+    await addLine(muted('P1: counting vowels (a,e,i,o,u)...'),T(500));
+    await addLine(muted('P2: counting consonants...'),T(300));
+    await addLine(ok('Number of Vowels 2'),T(400));
+    await addLine(ok('Number of Consonants 5'),T(100));
+    for(let i=0;i<3;i++) setProc(i,'done');
+
+  } else if(prog==='factorial'){
+    await addLine(`${muted('$')} ${bright('mpirun -n 2 python mpi_programs/factorial/factorial2p.py')}`,T(0));
+    await addLine(warn('Enter the value: ') + bright('5'),T(100));
+    setProc(0,'working'); setProc(1,'working');
+    await addLine(muted('P0: computing 1×2 = 2'),T(300));
+    await addLine(muted('P1: computing 3×4×5 = 60'),T(200));
+    animateMsg(.5,0,'60',T(300));
+    await addLine(muted('P0: received 60 from P1'),T(500));
+    await addLine(ok('5! = 120'),T(200));
+    setProc(0,'done'); setProc(1,'done');
+
+  } else if(prog==='matrixsum'){
+    renderProcs(4,[]);
+    await addLine(`${muted('$')} ${bright('mpirun -n 4 python mpi_programs/matrix_sum/matrixsum.py')}`,T(0));
+    setProc(0,'working');
+    await addLine(muted('P0: sending row [1,2,3] → P1'),T(200));
+    animateMsg(0,.33,'[1,2,3]',base); setProc(1,'working');
+    await addLine(muted('P0: sending row [4,5,6] → P2'),T(300));
+    animateMsg(0,.66,'[4,5,6]',base); setProc(2,'working');
+    await addLine(muted('P0: sending row [7,8,9] → P3'),T(300));
+    animateMsg(0,.99,'[7,8,9]',base); setProc(3,'working');
+    await addLine(muted('P1→P0: 6  P2→P0: 15  P3→P0: 24'),T(700));
+    animateMsg(.33,0,'6',base); animateMsg(.66,0,'15',base+100); animateMsg(.99,0,'24',base+200);
+    await addLine(ok('Total sum: 45'),T(600));
+    for(let i=0;i<4;i++) setProc(i,'done');
+
+  } else if(prog==='randsum'){
+    renderProcs(2,[]);
+    const arr = Array.from({length:10},()=>Math.floor(Math.random()*100));
+    const big = arr.filter(x=>x>50);
+    const s = arr.slice(0,9).reduce((a,b)=>a+b,0);
+    await addLine(`${muted('$')} ${bright('mpirun -n 2 python mpi_programs/random_sum/randsum.py')}`,T(0));
+    setProc(0,'working');
+    await addLine(muted('P0: generated ['+arr.join(', ')+']'),T(200));
+    animateMsg(0,1,'arr',T(300)); setProc(1,'working');
+    await addLine(ok('Elements > 50: ['+big.join(', ')+']'),T(500));
+    await addLine(ok('Sum (by P1): '+s),T(300));
+    setProc(0,'done'); setProc(1,'done');
+
+  } else if(prog==='evnsquare'){
+    renderProcs(n,[]);
+    await addLine(`${muted('$')} ${bright('mpirun -n '+n+' python mpi_programs/even_square/evnsquare.py')}`,T(0));
+    for(let i=0;i<n;i++) setProc(i,'working');
+    for(let i=1;i<n;i+=2){
+      const num=Math.floor(Math.random()*49)+1;
+      const pair=n-1-i;
+      animateMsg(i/n, pair/n, num.toString(), T(300));
+      await addLine(muted(`P${i} → P${pair}: ${num}`),T(0));
+      animateMsg(pair/n, i/n, (num*num).toString(), T(300));
+      await addLine(ok(`P${i} received square: ${num*num}`),T(350));
+    }
+    for(let i=0;i<n;i++) setProc(i,'done');
+
+  } else if(prog==='bcast'){
+    renderProcs(n,[]);
+    await addLine(`${muted('$')} ${bright('mpirun -n '+n+' python mpi_programs/broadcast_sort/bcast.py')}`,T(0));
+    setProc(0,'working');
+    await addLine(muted('P0: broadcasting 1000 numbers to all processes'),T(200));
+    for(let i=1;i<n;i++){ animateMsg(0,i/n,'bcast',base+i*80); setProc(i,'working'); }
+    await addLine(muted('Each process bucket-sorts ~'+(1000/n|0)+' elements'),T(600));
+    await addLine(muted('Gathering sorted sub-arrays → P0'),T(500));
+    for(let i=1;i<n;i++) animateMsg(i/n,0,'sorted',base+i*80);
+    await addLine(ok('Sorted numbers: [1, 2, 3, ... 998, 999, 1000]'),T(600));
+    const sp=(1.5+Math.random()*.8).toFixed(2), ef=(0.65+Math.random()*.2).toFixed(2);
+    await addLine(inf(`Speedup: ${sp}x  Efficiency: ${ef}`),T(200));
+    for(let i=0;i<n;i++) setProc(i,'done');
+    showStats(n, sp, (parseFloat(ef)*100).toFixed(0)+'%');
+
+  } else if(prog==='evnprocesssum'){
+    renderProcs(n,[]);
+    await addLine(`${muted('$')} ${bright('mpirun -n '+n+' python mpi_programs/even_process_sum/evnprocesssum.py')}`,T(0));
+    setProc(0,'working');
+    await addLine(muted('P0: generating 1000 random integers'),T(200));
+    for(let i=1;i<n;i++){ animateMsg(0,i/n,'bcast',base+i*80); setProc(i,'working'); }
+    await addLine(muted('Even-rank processes sum even numbers'),T(500));
+    await addLine(muted('Odd-rank processes sum odd numbers'),T(200));
+    await addLine(muted('MPI.Reduce → P0'),T(400));
+    for(let i=1;i<n;i++) animateMsg(i/n,0,'sum',base+i*80);
+    await addLine(ok('Final sum: '+Math.floor(Math.random()*3000+10000)),T(500));
+    for(let i=0;i<n;i++) setProc(i,'done');
+
+  } else if(prog==='dandc'){
+    const p2=Math.pow(2,Math.round(Math.log2(n)));
+    renderProcs(p2,[]);
+    await addLine(`${muted('$')} ${bright('mpirun -n '+p2+' python mpi_programs/divide_and_conquer/d_and_c_sum.py')}`,T(0));
+    for(let i=0;i<p2;i++) setProc(i,'working');
+    const rounds=Math.log2(p2);
+    for(let r=0;r<rounds;r++){
+      await addLine(muted(`Round ${r+1}: half the processes send partial sums`),T(300));
+      for(let i=0;i<p2/(2*(r+1));i++) animateMsg(i/p2,(i+p2/(2*(r+1)))/p2,'sum',base+i*100);
+    }
+    await addLine(ok('Final sum (1..1000): 500500'),T(600));
+    for(let i=0;i<p2;i++) setProc(i,'done');
+
+  } else if(prog==='sendrecv'){
+    renderProcs(6,[]);
+    await addLine(`${muted('$')} ${bright('mpirun -n 6 python mpi_programs/send_receive/sendrecv.py')}`,T(0));
+    setProc(1,'working'); setProc(5,'working');
+    await addLine(muted('P1: sendrecv("a") ↔ P5: sendrecv("b")'),T(300));
+    animateMsg(1/6,5/6,'"a"',T(100));
+    animateMsg(5/6,1/6,'"b"',base);
+    await addLine(ok('P1: data received is = b'),T(600));
+    await addLine(ok('P5: data received is = a'),T(100));
+    setProc(1,'done'); setProc(5,'done');
+
+  } else if(prog==='speedup'){
+    renderProcs(3,[]);
+    const ts=(Math.random()*.001+.0005).toFixed(6), tp=(Math.random()*.0003+.0001).toFixed(6);
+    const sp=(ts/tp).toFixed(2), ef=((sp/3)*100).toFixed(1);
+    await addLine(`${muted('$')} ${bright('mpirun -n 3 python mpi_programs/speedup/speedup.py')}`,T(0));
+    setProc(0,'working'); setProc(1,'working'); setProc(2,'working');
+    await addLine(bright('Welcome'),T(200));
+    animateMsg(0,1/3,'HI',T(300));
+    await addLine(ok('MSG AT 1: HI'),T(350));
+    animateMsg(0,2/3,'Hey dude',T(200));
+    await addLine(ok('Hey dude (P2)'),T(300));
+    await addLine(muted(`T_serial=${ts}s  T_parallel=${tp}s`),T(400));
+    await addLine(ok('Speedup: '+sp+'x'),T(200));
+    await addLine(ok('Efficiency: '+ef+'%'),T(100));
+    for(let i=0;i<3;i++) setProc(i,'done');
+    showStats(3, sp, ef+'%');
+
+  } else if(prog==='imagerotate'){
+    renderProcs(n,[]);
+    const sp=(1.2+Math.random()*.6).toFixed(2), ef=(0.6+Math.random()*.2).toFixed(2);
+    await addLine(`${muted('$')} ${bright('mpirun -n '+n+' python mpi_programs/image_rotate/image_rotate.py')}`,T(0));
+    setProc(0,'working');
+    await addLine(muted('Scattering image rows across '+n+' processes'),T(200));
+    for(let i=1;i<n;i++){ animateMsg(0,i/n,'rows',base+i*80); setProc(i,'working'); }
+    await addLine(muted('Each process applies 30° rotation transform'),T(600));
+    await addLine(muted('Gathering updated rows → P0'),T(400));
+    for(let i=1;i<n;i++) animateMsg(i/n,0,'done',base+i*80);
+    await addLine(ok('Updated Image (11×11):'),T(500));
+    await addLine(muted('[[1. 1. 1. 1. 1. 0. 0. 0. 0. 0. 0.]...'),T(100));
+    await addLine(inf('Speedup: '+sp+'x  Efficiency: '+ef),T(200));
+    for(let i=0;i<n;i++) setProc(i,'done');
+    showStats(n, sp, (parseFloat(ef)*100).toFixed(0)+'%');
+  }
+}
+
+function showStats(n,sp,ef) {
+  document.getElementById('mpi-stats').style.display = 'grid';
+  document.getElementById('st-n').textContent = n;
+  document.getElementById('st-sp').textContent = sp+'x';
+  document.getElementById('st-ef').textContent = ef;
+}
+
+/* ─────────────── Programs table ─────────────── */
+const tableData = [
+  ['basic_mpi/script.py',       'Hello World',       'mpirun -n 4 python mpi_programs/basic_mpi/script.py'],
+  ['sum_even_odd/sum23.py',     'Point-to-point',    'mpirun -n 3 python mpi_programs/sum_even_odd/sum23.py'],
+  ['vowels_consonants/vowcons.py','Point-to-point',  'mpirun -n 3 python mpi_programs/vowels_consonants/vowcons.py'],
+  ['factorial/factorial2p.py',  'Point-to-point',    'mpirun -n 2 python mpi_programs/factorial/factorial2p.py'],
+  ['matrix_sum/matrixsum.py',   'Point-to-point',    'mpirun -n 4 python mpi_programs/matrix_sum/matrixsum.py'],
+  ['random_sum/randsum.py',     'Point-to-point',    'mpirun -n 2 python mpi_programs/random_sum/randsum.py'],
+  ['even_square/evnsquare.py',  'Point-to-point',    'mpirun -n 4 python mpi_programs/even_square/evnsquare.py'],
+  ['broadcast_sort/bcast.py',   'Collective',        'mpirun -n 4 python mpi_programs/broadcast_sort/bcast.py'],
+  ['even_process_sum/evnprocesssum.py','Collective',  'mpirun -n 4 python mpi_programs/even_process_sum/evnprocesssum.py'],
+  ['divide_and_conquer/d_and_c_sum.py','Algorithmic','mpirun -n 4 python mpi_programs/divide_and_conquer/d_and_c_sum.py'],
+  ['send_receive/sendrecv.py',  'sendrecv',          'mpirun -n 6 python mpi_programs/send_receive/sendrecv.py'],
+  ['speedup/speedup.py',        'Performance',       'mpirun -n 3 python mpi_programs/speedup/speedup.py'],
+  ['image_rotate/image_rotate.py','Scatter/Gather',  'mpirun -n 4 python mpi_programs/image_rotate/image_rotate.py'],
+];
+const patternColor = {
+  'Hello World':'var(--muted)','Point-to-point':'var(--blue)','Collective':'var(--accent)',
+  'Algorithmic':'var(--purple)','sendrecv':'var(--amber)','Performance':'var(--amber)','Scatter/Gather':'var(--accent)'
+};
+const tbody = document.getElementById('prog-table');
+tableData.forEach(([file,pat,cmd],i)=>{
+  const tr = document.createElement('tr');
+  tr.style.cssText = 'border-bottom:1px solid var(--border)';
+  tr.innerHTML = `
+    <td style="padding:11px 16px;font-family:var(--mono);font-size:12px;color:#eaeaf4">${file}</td>
+    <td style="padding:11px 16px"><span style="font-size:11px;font-family:var(--mono);color:${patternColor[pat]||'var(--muted)'};background:rgba(255,255,255,.04);padding:2px 8px;border-radius:4px;border:1px solid var(--border)">${pat}</span></td>
+    <td style="padding:11px 16px;font-family:var(--mono);font-size:11.5px;color:var(--muted)">${cmd}</td>`;
+  tbody.appendChild(tr);
+});
+
+/* ─────────────── Init ─────────────── */
+renderProcs(3,[]);
+</script>
+</body>
+</html>

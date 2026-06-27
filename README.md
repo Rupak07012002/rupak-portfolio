@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rupak Narayana Sohan — Portfolio
 
-## Getting Started
+A matte-black, editorial tech portfolio built with **Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · Framer Motion · Lenis**.
 
-First, run the development server:
+Elegant, performance-minded animations (kinetic type, cursor spotlight, magnetic buttons, scroll reveals, smooth scroll) that fully respect `prefers-reduced-motion` and scale from 375px phones to desktop.
+
+---
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm start          # serve the production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy (easiest path)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Push this folder to a GitHub repo.
+2. Import it at [vercel.com/new](https://vercel.com/new) → it auto-detects Next.js → Deploy.
+3. (Optional) Add a custom domain in the Vercel dashboard.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Also works on Netlify and any Node host. After deploying, set the real URL in
+`SITE_URL` inside [`app/layout.tsx`](app/layout.tsx) so social previews use it.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Editing your content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Everything lives in one file:** [`lib/data.ts`](lib/data.ts).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| What | Where |
+|------|-------|
+| Name, role, email, LinkedIn, GitHub, status | `CONTACT` |
+| Hero stat band | `STATS` |
+| About text, education, certifications | `ABOUT` |
+| Work history | `EXPERIENCE` |
+| Projects (title, blurb, stats, stack, highlights) | `PROJECTS` |
+| Skills groups | `SKILLS` |
+| Publications | `PUBLICATIONS` |
 
-## Deploy on Vercel
+### Project demos & code links
+- **Live demos** are bundled in [`public/demos/`](public/demos) as `<slug>.html`. Each project's `slug` in `lib/data.ts` must match the filename. The card opens that demo in a modal iframe.
+- **"Code" / "View repositories"** currently point to your GitHub profile (`CONTACT.github`). To link each card to its own repo, add a `repo: "https://github.com/Rupak07012002/<repo>"` field to that project in `PROJECTS`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Résumé
+Replace [`public/files/Rupak_Narayana_Sohan_Resume.pdf`](public/files) with an updated PDF (keep the same filename, or update `CONTACT.resume`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Optional: add a portrait
+The hero is intentionally type-first (no photo required). To add a treated portrait later, drop an image in `public/` and place it in `components/Hero.tsx` — the layout leaves room on the right.
+
+---
+
+## Easter egg
+Type the Konami code anywhere — `↑ ↑ ↓ ↓ ← → ← → B A` — for a subtle surprise. (There's also a message in the browser console.)
+
+## Accent color
+Defined once as `--cream` in [`app/globals.css`](app/globals.css). Change that one value to re-theme the whole site.

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P112 – Energy Optimized MAC for WSN</title>
+<style>
+  /* ── Reset & tokens ──────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0B0F14;
+    --bg2:      #131820;
+    --bg3:      #1A2030;
+    --border:   rgba(255,255,255,0.08);
+    --border2:  rgba(255,255,255,0.14);
+    --text:     #E4E8F0;
+    --muted:    #7A8599;
+    --dim:      #3D4A5C;
+
+    --blue:     #4A9EFF;
+    --blue-dim: rgba(74,158,255,0.12);
+    --teal:     #2DD4A0;
+    --teal-dim: rgba(45,212,160,0.12);
+    --amber:    #F59E0B;
+    --amber-dim:rgba(245,158,11,0.12);
+    --coral:    #F06A50;
+    --coral-dim:rgba(240,106,80,0.12);
+
+    --mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+
+    --r:  6px;
+    --r2: 10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  /* ── Layout ────────────────────────────────────────────────── */
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Hero ───────────────────────────────────────────────────── */
+  header {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 560px 280px at 70% 50%, rgba(74,158,255,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 300px 200px at 20% 80%, rgba(45,212,160,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    max-width: 620px;
+    margin-bottom: 16px;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--blue);
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 540px;
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--border2);
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg2);
+  }
+
+  .pill-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  /* ── Section ──────────────────────────────────────────────── */
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  p { color: var(--muted); line-height: 1.75; margin-bottom: 12px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── Demo card ────────────────────────────────────────────── */
+  .demo-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+    margin-top: 28px;
+  }
+
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+
+  .demo-dot { width:10px; height:10px; border-radius:50%; }
+
+  .demo-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 4px;
+    flex: 1;
+  }
+
+  .demo-inner { padding: 0; }
+
+  /* ── Tabs ─────────────────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+    font-family: var(--sans);
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  .panel { display: none; padding: 24px; }
+  .panel.active { display: block; }
+
+  /* ── Metric cards ─────────────────────────────────────────── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 580px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .metric {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .metric-val { font-size: 24px; font-weight: 600; color: #fff; font-family: var(--mono); }
+  .metric-sub { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+  /* ── Controls ─────────────────────────────────────────────── */
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ctrl-row label { white-space: nowrap; }
+  .ctrl-row span { font-family: var(--mono); font-size: 12px; color: var(--text); min-width: 40px; text-align: right; }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--blue);
+    cursor: pointer;
+    border: 2px solid var(--bg2);
+  }
+
+  /* Toggle */
+  .tog-wrap { display: flex; align-items: center; gap: 8px; }
+  .tog { position: relative; width: 34px; height: 19px; }
+  .tog input { opacity: 0; width: 0; height: 0; }
+  .tog-slider {
+    position: absolute; inset: 0;
+    background: var(--dim);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .tog-slider::after {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s;
+  }
+  .tog input:checked + .tog-slider { background: var(--blue); }
+  .tog input:checked + .tog-slider::after { transform: translateX(15px); }
+
+  /* ── Canvas ───────────────────────────────────────────────── */
+  canvas { width: 100% !important; display: block; }
+
+  /* ── Log ──────────────────────────────────────────────────── */
+  .log {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    max-height: 130px;
+    overflow-y: auto;
+    margin-top: 14px;
+    line-height: 1.9;
+  }
+  .log p { color: var(--muted); margin: 0; }
+  .log .saved { color: var(--teal); }
+
+  /* ── Legend ───────────────────────────────────────────────── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .l-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── Algo section ──────────────────────────────────────────── */
+  .algo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  @media (max-width: 620px) { .algo-grid { grid-template-columns: 1fr; } }
+
+  .algo-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 20px;
+  }
+  .algo-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .algo-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--blue-dim);
+    color: var(--blue);
+  }
+  .algo-tag.phy { background: var(--teal-dim); color: var(--teal); }
+
+  pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+  pre .kw  { color: var(--blue); }
+  pre .num { color: var(--amber); }
+  pre .cmt { color: var(--dim); }
+  pre .fn  { color: var(--teal); }
+
+  /* ── Results summary ───────────────────────────────────────── */
+  .result-trio {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin: 28px 0;
+  }
+  @media (max-width: 560px) { .result-trio { grid-template-columns: 1fr; } }
+
+  .r-card {
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 18px;
+  }
+  .r-card-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .r-card-val { font-size: 22px; font-weight: 600; font-family: var(--mono); }
+  .r-card-desc { font-size: 11px; color: var(--dim); margin-top: 4px; }
+  .up   { color: var(--teal); }
+  .down { color: var(--coral); }
+  .warn { color: var(--amber); }
+
+  /* ── Footer ───────────────────────────────────────────────── */
+  footer {
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer p { font-size: 12px; color: var(--dim); margin: 0; }
+
+  /* ── Responsive ───────────────────────────────────────────── */
+  @media (max-width: 480px) {
+    header { padding: 48px 0 40px; }
+    section { padding: 40px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────── -->
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Final Year Project · P112 · Amrita Vishwa Vidyapeetham</p>
+    <h1>Energy Optimized <em>MAC</em> for Cluster-based Wireless Sensor Networks</h1>
+    <p class="hero-sub">
+      A hybrid CSMA/CA + TDMA protocol that reduces energy consumption in WSNs
+      by eliminating redundant DIFS waits at the MAC layer and dynamically adapting
+      transmit power at the PHY layer using the Friis Free Space equation.
+    </p>
+    <div class="meta-pills">
+      <span class="pill"><span class="pill-dot" style="background:#4A9EFF"></span>NS-2.35 Simulator</span>
+      <span class="pill"><span class="pill-dot" style="background:#2DD4A0"></span>IEEE 802.11 MAC</span>
+      <span class="pill"><span class="pill-dot" style="background:#F59E0B"></span>WirelessPhy</span>
+      <span class="pill"><span class="pill-dot" style="background:#F06A50"></span>C++ · TCL</span>
+      <span class="pill"><span class="pill-dot" style="background:#7A8599"></span>Dec 2023</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Interactive Demo ───────────────────────────────────────── -->
+<section>
+  <div class="wrap">
+    <p class="section-label">Interactive demo</p>
+    <h2>Live simulation explorer</h2>
+    <p>Adjust parameters and observe how the MAC and PHY modifications affect energy, delay, and packet delivery.</p>
+
+    <div class="demo-card">
+      <div class="demo-bar">
+        <div class="demo-dot" style="background:#F06A50"></div>
+        <div class="demo-dot" style="background:#F59E0B"></div>
+        <div class="demo-dot" style="background:#2DD4A0"></div>
+        <span class="demo-title">p112-wsn-simulation.js</span>
+      </div>
+
+      <div class="demo-inner">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('topology')">Network topology</button>
+          <button class="tab" onclick="switchTab('mac')">MAC protocol</button>
+          <button class="tab" onclick="switchTab('phy')">PHY layer</button>
+          <button class="tab" onclick="switchTab('results')">Results</button>
+        </div>
+
+        <!-- TOPOLOGY -->
+        <div id="tab-topology" class="panel active">
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Sensor nodes</div>
+              <div class="metric-val" id="m-nodes">20</div>
+              <div class="metric-sub">total in cluster</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Priority nodes</div>
+              <div class="metric-val" id="m-prio">4</div>
+              <div class="metric-sub">CSMA/CA · emergency</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Standard nodes</div>
+              <div class="metric-val" id="m-std">16</div>
+              <div class="metric-sub">TDMA · routine</div>
+            </div>
+          </div>
+          <canvas id="topoCanvas" height="300"></canvas>
+          <div class="legend">
+            <span><span class="l-swatch" style="background:#4A9EFF"></span>Cluster head</span>
+            <span><span class="l-swatch" style="background:#F06A50"></span>Priority node (CSMA/CA)</span>
+            <span><span class="l-swatch" style="background:#2DD4A0"></span>Standard node (TDMA)</span>
+          </div>
+          <div class="ctrl-row" style="margin-top:18px">
+            <label>Node count</label>
+            <input type="range" min="6" max="30" value="20" oninput="updateTopo(this.value)">
+            <span id="topo-val">20</span>
+          </div>
+        </div>
+
+        <!-- MAC -->
+        <div id="tab-mac" class="panel">
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Contention window</div>
+              <div class="metric-val" id="cw-val">32</div>
+              <div class="metric-sub">slots</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">DIFS</div>
+              <div class="metric-val">50</div>
+              <div class="metric-sub">µs · fixed</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Waits saved</div>
+              <div class="metric-val" id="waits-saved" style="color:#2DD4A0">—</div>
+              <div class="metric-sub">per 10 transmissions</div>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label>Contention window (CW)</label>
+            <input type="range" min="8" max="128" value="32" step="8" oninput="updateCW(+this.value)">
+            <span id="cw-lbl">32</span>
+          </div>
+          <div class="ctrl-row">
+            <label>P112 backoff opt</label>
+            <label class="tog">
+              <input type="checkbox" id="mac-opt" checked onchange="updateCW(+document.getElementById('cw-lbl').textContent)">
+              <span class="tog-slider"></span>
+            </label>
+            <span id="opt-status" style="color:#2DD4A0">on</span>
+          </div>
+          <canvas id="macCanvas" height="200"></canvas>
+          <div class="legend">
+            <span><span class="l-swatch" style="background:#4A9EFF"></span>Backoff time (µs)</span>
+            <span><span class="l-swatch" style="background:#F06A50"></span>DIFS overhead (µs)</span>
+          </div>
+          <div class="log" id="mac-log"><p>Adjust CW to see backoff trace…</p></div>
+        </div>
+
+        <!-- PHY -->
+        <div id="tab-phy" class="panel">
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Distance</div>
+              <div class="metric-val" id="phy-dist">80</div>
+              <div class="metric-sub">metres</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Tx power (Pt)</div>
+              <div class="metric-val" id="phy-pt">—</div>
+              <div class="metric-sub">mW</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Energy saving</div>
+              <div class="metric-val" id="phy-save" style="color:#2DD4A0">—</div>
+              <div class="metric-sub">vs fixed baseline</div>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label>Distance (m)</label>
+            <input type="range" min="10" max="300" value="80" oninput="updatePHY(+this.value)">
+            <span id="phy-dist-lbl">80 m</span>
+          </div>
+          <canvas id="phyCanvas" height="220"></canvas>
+          <div class="legend">
+            <span><span class="l-swatch" style="background:#3D4A5C"></span>Fixed Pt (baseline)</span>
+            <span><span class="l-swatch" style="background:#2DD4A0"></span>Adaptive Pt (P112)</span>
+            <span><span class="l-swatch" style="background:#F59E0B;opacity:.5"></span>150 m threshold</span>
+          </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div id="tab-results" class="panel">
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">PDR improvement</div>
+              <div class="metric-val" style="color:#2DD4A0">+7.8%</div>
+              <div class="metric-sub">vs baseline scheme</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Remaining energy</div>
+              <div class="metric-val" style="color:#2DD4A0">+23%</div>
+              <div class="metric-sub">at t = 100 s</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Delay penalty</div>
+              <div class="metric-val" style="color:#F59E0B">+0.8 ms</div>
+              <div class="metric-sub">acceptable trade-off</div>
+            </div>
+          </div>
+          <canvas id="resultsCanvas" height="240"></canvas>
+          <div class="legend">
+            <span><span class="l-swatch" style="background:#3D4A5C"></span>Baseline (default NS-2)</span>
+            <span><span class="l-swatch" style="background:#4A9EFF"></span>PDR · proposed (P112)</span>
+            <span><span class="l-swatch" style="background:#2DD4A0"></span>Energy · proposed (P112)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Algorithm section ───────────────────────────────────────── -->
+<section>
+  <div class="wrap">
+    <p class="section-label">Implementation</p>
+    <h2>Two-layer modification</h2>
+    <p>
+      Changes were made directly to NS-2.35 C++ source files:
+      <code style="font-family:var(--mono);font-size:12px;color:var(--blue)">mac-802_11.cc</code> and
+      <code style="font-family:var(--mono);font-size:12px;color:var(--teal)">wireless_phy.cc</code>.
+      Both layers were recompiled and evaluated against the baseline in NS-2.
+    </p>
+    <div class="algo-grid">
+      <div class="algo-card">
+        <h3><span class="algo-tag">MAC</span> Modified backoff</h3>
+        <pre><span class="cmt">// Skip DIFS when backoff ≥ DIFS</span>
+<span class="kw">if</span> (Rtime <span class="kw">&lt;</span> <span class="fn">DIFS</span>):
+    wait_channel_free(<span class="fn">DIFS</span>)
+
+<span class="kw">do</span>:
+    wait(slot_time)
+    <span class="kw">if</span> channel_free:
+        N <span class="kw">-=</span> <span class="num">1</span>
+    <span class="kw">else</span>:
+        <span class="kw">if</span> Rtime <span class="kw">&lt;</span> <span class="fn">DIFS</span>:
+            wait_channel_free(<span class="fn">DIFS</span>)
+<span class="kw">while</span> N <span class="kw">&gt;</span> <span class="num">0</span>
+transmit()</pre>
+      </div>
+      <div class="algo-card">
+        <h3><span class="algo-tag phy">PHY</span> Friis power adaptation</h3>
+        <pre><span class="cmt">// Friis Free Space eq.</span>
+d = <span class="fn">sqrt</span>(Pt·λ² / <span class="num">16π²L</span>)
+
+<span class="kw">if</span> d <span class="kw">&gt;</span> <span class="num">150</span>:
+    d = d <span class="kw">-</span> <span class="num">50</span>
+    M  = λ / (<span class="num">4π</span>·d)
+    Pr = Pt·M² / L
+    M  = (<span class="num">4π</span>·d) / λ
+    Pt = Pr·M²·L
+    <span class="cmt">// ← energy saving</span>
+
+transmit()</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Key results ─────────────────────────────────────────────── -->
+<section>
+  <div class="wrap">
+    <p class="section-label">Results</p>
+    <h2>Performance summary</h2>
+    <p>Simulated over 100 seconds with 20 nodes. Results confirm the energy-efficiency hypothesis with an acceptable delay trade-off.</p>
+    <div class="result-trio">
+      <div class="r-card">
+        <div class="r-card-label">Packet delivery ratio</div>
+        <div class="r-card-val up">+7.8%</div>
+        <div class="r-card-desc">Fewer collisions from over-powered transmissions</div>
+      </div>
+      <div class="r-card">
+        <div class="r-card-label">Remaining energy</div>
+        <div class="r-card-val up">+23%</div>
+        <div class="r-card-desc">Extended network lifetime via Friis adaptation</div>
+      </div>
+      <div class="r-card">
+        <div class="r-card-label">End-to-end delay</div>
+        <div class="r-card-val warn">+0.8 ms avg</div>
+        <div class="r-card-desc">Marginal increase; well within tolerance</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────── -->
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;width:100%">
+    <p>Pulipati Kushank · Rupak N.S. — Amrita School of Computing, Bengaluru · 2023</p>
+    <p style="font-family:var(--mono)">P112 · CSE Final Year Project</p>
+  </div>
+</footer>
+
+<!-- ── Chart.js ───────────────────────────────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ── Shared config ───────────────────────────────────────────── */
+const TEXT   = '#7A8599';
+const GRID   = 'rgba(255,255,255,0.05)';
+const BLUE   = '#4A9EFF';
+const TEAL   = '#2DD4A0';
+const AMBER  = '#F59E0B';
+const CORAL  = '#F06A50';
+const GRAY   = '#3D4A5C';
+const BG3    = '#1A2030';
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { ticks: { color: TEXT, font: { size: 11, family: 'monospace' } }, grid: { color: GRID } },
+    y: { ticks: { color: TEXT, font: { size: 11, family: 'monospace' } }, grid: { color: GRID } }
+  }
+};
+
+/* ── Tab switching ───────────────────────────────────────────── */
+function switchTab(name) {
+  const names = ['topology','mac','phy','results'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', names[i]===name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name==='mac'     && !macChart)     setTimeout(()=>updateCW(32), 40);
+  if (name==='phy'     && !phyChart)     setTimeout(()=>updatePHY(80), 40);
+  if (name==='results' && !resChart)     setTimeout(initResults, 40);
+}
+
+/* ── Topology ────────────────────────────────────────────────── */
+const topoCanvas = document.getElementById('topoCanvas');
+const tctx = topoCanvas.getContext('2d');
+let nodes = [];
+
+function buildNodes(n) {
+  nodes = [];
+  const W = topoCanvas.offsetWidth || 780;
+  const H = 300;
+  topoCanvas.width  = W;
+  topoCanvas.height = H;
+  const cx = W/2, cy = H/2;
+  nodes.push({ x: cx, y: cy, type: 'ch' });
+  const prio = Math.max(2, Math.floor(n*0.2));
+  const R = Math.min(W, H) * 0.38;
+  for (let i=0; i<n-1; i++) {
+    const ang = (2*Math.PI*i/(n-1)) - Math.PI/2;
+    const r   = R*(0.55 + 0.45*seeded(i*7+1));
+    nodes.push({
+      x: cx + r*Math.cos(ang) + (seeded(i*3+2)-0.5)*18,
+      y: cy + r*Math.sin(ang) + (seeded(i*5+3)-0.5)*18,
+      type: i<prio ? 'prio' : 'std'
+    });
+  }
+  document.getElementById('m-nodes').textContent = n;
+  document.getElementById('m-prio').textContent  = prio;
+  document.getElementById('m-std').textContent   = n - 1 - prio;
+  drawTopo();
+}
+
+function seeded(n) { return Math.abs(Math.sin(n*9301+49297)*n%1); }
+
+function drawTopo() {
+  const W = topoCanvas.width, H = topoCanvas.height;
+  tctx.clearRect(0,0,W,H);
+  tctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  tctx.lineWidth   = 0.8;
+  nodes.slice(1).forEach(nd => {
+    tctx.beginPath();
+    tctx.moveTo(nodes[0].x, nodes[0].y);
+    tctx.lineTo(nd.x, nd.y);
+    tctx.stroke();
+  });
+  const colors = { ch: BLUE, prio: CORAL, std: TEAL };
+  nodes.forEach(nd => {
+    const r = nd.type==='ch' ? 9 : 5;
+    tctx.beginPath();
+    tctx.arc(nd.x, nd.y, r, 0, Math.PI*2);
+    tctx.fillStyle = colors[nd.type];
+    tctx.fill();
+    if (nd.type==='ch') {
+      tctx.strokeStyle = 'rgba(74,158,255,0.4)';
+      tctx.lineWidth = 6;
+      tctx.beginPath();
+      tctx.arc(nd.x, nd.y, r+5, 0, Math.PI*2);
+      tctx.stroke();
+    }
+  });
+}
+
+function updateTopo(v) {
+  document.getElementById('topo-val').textContent = v;
+  buildNodes(parseInt(v));
+}
+
+buildNodes(20);
+
+/* ── MAC ─────────────────────────────────────────────────────── */
+let macChart = null;
+function updateCW(cw) {
+  const opt = document.getElementById('mac-opt').checked;
+  document.getElementById('cw-lbl').textContent     = cw;
+  document.getElementById('cw-val').textContent     = cw;
+  document.getElementById('opt-status').textContent = opt ? 'on' : 'off';
+  document.getElementById('opt-status').style.color = opt ? TEAL : CORAL;
+
+  const DIFS = 50, slot = 20;
+  let saved = 0;
+  const backoffs = [], difsOH = [], log = [];
+
+  for (let i=0; i<10; i++) {
+    const n    = Math.floor(seeded(i*13+7) * cw);
+    const rt   = n * slot;
+    const wait = opt ? rt < DIFS : true;
+    const oh   = wait ? DIFS : 0;
+    backoffs.push(rt);
+    difsOH.push(oh);
+    if (!wait) saved++;
+    const icon = !wait ? '<span class="saved">✂ DIFS skipped</span>' : '';
+    log.push(`<p>#${String(i+1).padStart(2,'0')}  N=${String(n).padStart(3)}  BO=${String(rt).padStart(4)}µs  +DIFS=${oh}µs  total=${rt+oh}µs  ${icon}</p>`);
+  }
+
+  document.getElementById('waits-saved').textContent = opt ? saved : 0;
+
+  const canvas = document.getElementById('macCanvas');
+  if (macChart) macChart.destroy();
+  macChart = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: Array.from({length:10},(_,i)=>`Tx${i+1}`),
+      datasets: [
+        { label:'Backoff (µs)', data:backoffs, backgroundColor:BLUE+'55', borderColor:BLUE, borderWidth:1 },
+        { label:'DIFS (µs)',    data:difsOH,   backgroundColor:CORAL+'55',borderColor:CORAL,borderWidth:1 },
+      ]
+    },
+    options: {
+      ...baseOpts,
+      scales: {
+        x: { stacked:true, ticks:{color:TEXT,font:{size:10}}, grid:{color:GRID} },
+        y: { stacked:true, ticks:{color:TEXT,font:{size:10}}, grid:{color:GRID},
+             title:{display:true,text:'µs',color:TEXT,font:{size:11}} }
+      }
+    }
+  });
+
+  document.getElementById('mac-log').innerHTML = log.join('');
+}
+
+/* ── PHY ─────────────────────────────────────────────────────── */
+let phyChart = null;
+const Pt_base = 0.2818, lambda = 0.1224, L = 1;
+
+function friisAdapt(d) {
+  if (d > 150) {
+    const d2 = d - 50;
+    const M  = (4*Math.PI*d2)/lambda;
+    const pr = (Pt_base * (lambda/(4*Math.PI*d2))**2) / L;
+    return Math.min(pr * M * M * L, Pt_base);
+  }
+  return Pt_base;
+}
+
+function updatePHY(d) {
+  document.getElementById('phy-dist').textContent     = d;
+  document.getElementById('phy-dist-lbl').textContent = d+' m';
+  const pt   = friisAdapt(d);
+  const ptmw = (pt*1000).toFixed(2);
+  const sav  = Math.round((1 - pt/Pt_base)*100);
+  document.getElementById('phy-pt').textContent   = ptmw;
+  document.getElementById('phy-save').textContent = sav>0 ? sav+'%' : '0%';
+
+  const xs    = Array.from({length:61},(_,i)=>i*5);
+  const fixed = xs.map(()=>+(Pt_base*1000).toFixed(3));
+  const adapt = xs.map(x=>+(friisAdapt(x)*1000).toFixed(3));
+
+  const canvas = document.getElementById('phyCanvas');
+  if (phyChart) phyChart.destroy();
+  phyChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: xs,
+      datasets: [
+        { label:'Fixed Pt', data:fixed, borderColor:GRAY, borderWidth:1.5,
+          borderDash:[5,4], pointRadius:0 },
+        { label:'Adaptive Pt (P112)', data:adapt, borderColor:TEAL, borderWidth:2,
+          pointRadius:0, fill:'origin', backgroundColor:TEAL+'18' },
+      ]
+    },
+    options: {
+      ...baseOpts,
+      scales: {
+        x: { ticks:{color:TEXT,font:{size:10},maxTicksLimit:9},grid:{color:GRID},
+             title:{display:true,text:'Distance (m)',color:TEXT,font:{size:11}} },
+        y: { ticks:{color:TEXT,font:{size:10}},grid:{color:GRID},
+             title:{display:true,text:'Tx power (mW)',color:TEXT,font:{size:11}} }
+      },
+      plugins: {
+        legend:{display:false},
+        tooltip:{ callbacks:{label:(c)=>`${c.dataset.label}: ${c.parsed.y} mW`} },
+        annotation: {
+          annotations: {
+            thresh: {
+              type:'line', xMin:150, xMax:150,
+              borderColor: AMBER+'99', borderWidth:1.5, borderDash:[4,4]
+            },
+            curr: {
+              type:'line', xMin:d/5, xMax:d/5,
+              borderColor:'rgba(255,255,255,0.25)', borderWidth:1
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ── Results ─────────────────────────────────────────────────── */
+let resChart = null;
+function initResults() {
+  const t    = Array.from({length:21},(_,i)=>i*5);
+  const bPDR = t.map(x=>Math.min(100, 88 + 2*Math.sin(x/15) - 0.03*x + seeded(x+1)*1.5));
+  const pPDR = t.map(x=>Math.min(100, 95 + 1.5*Math.sin(x/15) - 0.02*x + seeded(x+2)*1));
+  const bE   = t.map(x=>Math.max(0, 1000*Math.exp(-0.006*x) + seeded(x+3)*5));
+  const pE   = t.map(x=>Math.max(0, 1000*Math.exp(-0.004*x) + seeded(x+4)*4));
+
+  const canvas = document.getElementById('resultsCanvas');
+  if (resChart) resChart.destroy();
+  resChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: t,
+      datasets: [
+        { label:'PDR baseline',  data:bPDR, borderColor:GRAY+'aa', borderWidth:1.5, borderDash:[5,4], pointRadius:0, yAxisID:'y'  },
+        { label:'PDR proposed',  data:pPDR, borderColor:BLUE,      borderWidth:2,   pointRadius:0,    yAxisID:'y'  },
+        { label:'Energy baseline',data:bE,  borderColor:GRAY+'aa', borderWidth:1.5, borderDash:[5,4], pointRadius:0, yAxisID:'y2' },
+        { label:'Energy proposed',data:pE,  borderColor:TEAL,      borderWidth:2,   pointRadius:0, fill:false, yAxisID:'y2', backgroundColor:TEAL+'18' },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales: {
+        x:  { ticks:{color:TEXT,font:{size:10},maxTicksLimit:10}, grid:{color:GRID},
+               title:{display:true,text:'Simulation time (s)',color:TEXT,font:{size:11}} },
+        y:  { type:'linear', position:'left', min:60, max:105,
+               ticks:{color:BLUE,font:{size:10}}, grid:{color:GRID},
+               title:{display:true,text:'PDR (%)',color:BLUE,font:{size:11}} },
+        y2: { type:'linear', position:'right',
+               ticks:{color:TEAL,font:{size:10}}, grid:{drawOnChartArea:false},
+               title:{display:true,text:'Remaining energy (mJ)',color:TEAL,font:{size:11}} }
+      }
+    }
+  });
+}
+
+/* ── Resize topology on window resize ────────────────────────── */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => buildNodes(parseInt(document.getElementById('topo-val').textContent)), 200);
+});
+</script>
+</body>
+</html>

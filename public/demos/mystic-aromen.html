@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mystic Aromen – Interactive Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=KoHo:ital,wght@0,300;0,400;0,600;1,300&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<style>
+/* ── Reset ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+/* ── Portfolio shell ─────────────────────────────────── */
+body {
+  font-family: 'KoHo', sans-serif;
+  background: #0c0c0c;
+  color: #fff;
+  min-height: 100vh;
+}
+
+/* ── App wrapper ─────────────────────────────────────── */
+#app {
+  background: #000;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Persistent nav ──────────────────────────────────── */
+.site-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  background: rgba(0,0,0,0.82);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,105,180,0.15);
+}
+.site-nav-logo {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: #FFEFCA;
+  text-transform: uppercase;
+}
+.site-nav-logo span { color: #FF69B4; }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.nav-crumb {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+}
+.nav-crumb-sep { color: rgba(255,105,180,0.5); margin: 0 6px; }
+.nav-crumb-current { color: rgba(255,255,255,0.75); }
+.nav-back-btn {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 14px;
+  cursor: pointer;
+  background: transparent;
+  transition: 0.2s;
+  font-family: 'KoHo', sans-serif;
+  display: none;
+}
+.nav-back-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-back-btn.visible { display: block; }
+
+/* ── Page system ─────────────────────────────────────── */
+.page { display: none; padding-top: 57px; }
+.page.active { display: block; }
+
+/* ══════════════════════════════════════════════════════
+   HOME PAGE
+══════════════════════════════════════════════════════ */
+
+/* Hero */
+.hero {
+  position: relative;
+  height: 72vh;
+  min-height: 420px;
+  overflow: hidden;
+  background: #0d0500;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(255,80,10,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 80% at 10% 80%, rgba(255,105,180,0.08) 0%, transparent 60%),
+    #0d0500;
+}
+.hero-noise {
+  position: absolute; inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 48px 56px;
+}
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #FF69B4;
+  margin-bottom: 16px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.2s forwards;
+}
+.hero-title {
+  font-family: 'Roboto Mono', monospace;
+  font-size: clamp(40px, 7vw, 80px);
+  font-weight: 600;
+  letter-spacing: -1px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.35s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  font-family: 'KoHo', sans-serif;
+  font-weight: 300;
+  color: #FFEFCA;
+  font-size: 0.55em;
+  letter-spacing: 2px;
+  display: block;
+  margin-top: 8px;
+}
+.hero-tagline {
+  margin-top: 24px;
+  font-size: 15px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.5px;
+  max-width: 440px;
+  line-height: 1.7;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.5s forwards;
+}
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 20px;
+  right: 48px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.2);
+  writing-mode: vertical-rl;
+  animation: fadeIn 1s 1.2s both;
+}
+
+/* About strip */
+.about-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid #1a1a1a;
+}
+.about-block {
+  padding: 40px 48px;
+  border-right: 1px solid #1a1a1a;
+}
+.about-block:last-child { border-right: none; }
+.about-block h3 {
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #FF69B4;
+  margin-bottom: 12px;
+}
+.about-block p {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.8;
+}
+
+/* Section header */
+.section-header {
+  padding: 52px 48px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  border-top: 1px solid #111;
+}
+.section-header h2 {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+.section-header p {
+  font-size: 22px;
+  font-weight: 300;
+  color: #fff;
+}
+
+/* Category grid */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 200px);
+  gap: 2px;
+  padding: 0 2px 2px;
+}
+.cat-card {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: #111;
+}
+.cat-card-inner {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 54px;
+  transition: transform 0.5s cubic-bezier(0.23,1,0.32,1);
+}
+.cat-card:hover .cat-card-inner { transform: scale(1.08); }
+.cat-card-gradient {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.1) 50%);
+  transition: opacity 0.3s;
+}
+.cat-card:hover .cat-card-gradient { opacity: 0.7; }
+.cat-card-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 16px 20px 18px;
+  transform: translateY(0);
+  transition: 0.35s cubic-bezier(0.23,1,0.32,1);
+}
+.cat-card-label h3 {
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.85);
+}
+.cat-card-label p {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #FF69B4;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity 0.3s 0.05s;
+}
+.cat-card:hover .cat-card-label p { opacity: 1; }
+
+/* Category color accents */
+.c-street  { background: #0d0500; }
+.c-indian  { background: #0d0200; }
+.c-jap     { background: #00050d; }
+.c-special { background: #0a000d; }
+.c-dessert { background: #050010; }
+.c-drink   { background: #00080a; }
+
+/* Contact footer */
+.contact-footer {
+  border-top: 1px solid #111;
+  padding: 48px;
+  text-align: center;
+}
+.contact-footer h3 {
+  font-size: 9px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  margin-bottom: 24px;
+}
+.social-row { display: flex; justify-content: center; gap: 16px; }
+.social-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.4);
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.social-btn:hover { border-color: #FF69B4; color: #FF69B4; box-shadow: 0 0 14px rgba(255,105,180,0.3); }
+
+/* ══════════════════════════════════════════════════════
+   CATEGORY PAGE
+══════════════════════════════════════════════════════ */
+.cat-page-hero {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.cat-page-emoji {
+  font-size: 80px;
+  animation: floatIn 0.5s cubic-bezier(0.23,1,0.32,1);
+}
+.cat-page-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.15), rgba(0,0,0,0.65));
+}
+.cat-page-text {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 0 48px 36px;
+}
+.cat-page-title {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 36px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  animation: fadeUp 0.4s both;
+}
+.cat-page-quote {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  font-style: italic;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+  animation: fadeUp 0.4s 0.1s both;
+}
+.cat-divider {
+  height: 1px;
+  background: linear-gradient(to right, #FF69B4, transparent);
+  margin: 0 48px;
+  opacity: 0.4;
+}
+
+/* Dish grid */
+.dish-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px 2px 2px;
+}
+.dish-card {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #0d0d0d;
+}
+.dish-card-bg {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px;
+  transition: transform 0.5s cubic-bezier(0.23,1,0.32,1);
+}
+.dish-card:hover .dish-card-bg { transform: scale(1.1); }
+.dish-card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0.1) 70%);
+}
+.dish-card-info {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 20px 24px;
+  transition: 0.3s;
+}
+.dish-card-name {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+}
+.dish-card-sub {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #FF69B4;
+  margin-top: 6px;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: 0.3s;
+}
+.dish-card:hover .dish-card-sub { opacity: 1; transform: translateY(0); }
+
+/* ══════════════════════════════════════════════════════
+   RECIPE PAGE
+══════════════════════════════════════════════════════ */
+.recipe-hero {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.recipe-hero-emoji {
+  font-size: 88px;
+  animation: floatIn 0.45s cubic-bezier(0.23,1,0.32,1);
+}
+.recipe-hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.75));
+}
+.recipe-hero-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 0 48px 32px;
+}
+.recipe-hero-name {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 28px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  animation: fadeUp 0.4s both;
+}
+.recipe-hero-cat {
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #FF69B4;
+  margin-top: 6px;
+  animation: fadeUp 0.4s 0.1s both;
+}
+
+/* Recipe body */
+.recipe-body { padding: 0 48px 60px; background: #030303; }
+
+/* Meta strip */
+.recipe-meta {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #1a1a1a;
+  margin-bottom: 40px;
+}
+.meta-item {
+  flex: 1;
+  padding: 24px 0;
+  text-align: center;
+  border-right: 1px solid #1a1a1a;
+}
+.meta-item:last-child { border-right: none; }
+.meta-label {
+  font-size: 8px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 8px;
+}
+.meta-value {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 20px;
+  color: #FFEFCA;
+}
+
+/* Two-column recipe layout */
+.recipe-columns {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 48px;
+}
+.recipe-section-label {
+  font-size: 8px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #FF69B4;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,105,180,0.2);
+}
+
+/* Ingredients */
+.ingredients-list { list-style: none; }
+.ingredient-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #111;
+  font-size: 13px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.5;
+}
+.ingredient-dot {
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: #FF69B4;
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+/* Steps */
+.steps-list { list-style: none; }
+.step-item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #0f0f0f;
+  align-items: start;
+}
+.step-item:last-child { border-bottom: none; }
+.step-num {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,105,180,0.5);
+  padding-top: 3px;
+}
+.step-text {
+  font-size: 14px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.75;
+}
+
+/* Order button */
+.order-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 40px;
+  padding: 18px 32px;
+  background: transparent;
+  border: 1px solid rgba(255,105,180,0.4);
+  color: rgba(255,255,255,0.7);
+  font-family: 'KoHo', sans-serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.order-btn:hover {
+  background: rgba(255,105,180,0.08);
+  border-color: #FF69B4;
+  color: #FF69B4;
+}
+.order-btn i { font-size: 14px; }
+
+/* ── Animations ──────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes floatIn {
+  from { opacity: 0; transform: scale(0.8) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 680px) {
+  .hero-content { padding: 0 24px 40px; }
+  .about-strip { grid-template-columns: 1fr; }
+  .about-block { padding: 28px 24px; }
+  .section-header { padding: 36px 24px 20px; flex-direction: column; gap: 6px; }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 160px); }
+  .contact-footer { padding: 36px 24px; }
+  .cat-page-text, .recipe-hero-bottom { padding: 0 24px 28px; }
+  .recipe-body { padding: 0 24px 40px; }
+  .recipe-columns { grid-template-columns: 1fr; gap: 32px; }
+  .site-nav { padding: 14px 18px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Persistent nav ───────────────────────────────── -->
+  <nav class="site-nav">
+    <span class="site-nav-logo">Mystic <span>Aromen</span></span>
+    <div class="nav-actions">
+      <div class="nav-crumb" id="nav-crumb"></div>
+      <button class="nav-back-btn" id="nav-back-btn"></button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════
+       HOME
+  ══════════════════════════════════════════════════ -->
+  <div class="page active" id="page-home">
+
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-noise"></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow">A Food Blog</p>
+        <h1 class="hero-title">
+          Mystic Aromen
+          <em>Aesthetic flavors that are unforgettable.</em>
+        </h1>
+        <p class="hero-tagline">Recipes, tips, and the stories behind the dishes. From street corners to fine kitchens — explore what's on the table today.</p>
+      </div>
+      <p class="hero-scroll-hint">Scroll</p>
+    </div>
+
+    <div class="about-strip">
+      <div class="about-block">
+        <h3>Welcome</h3>
+        <p>Your one-stop destination for all food cravings. Detailed recipes with ingredients and step-by-step instructions to uncover hidden flavors in every dish.</p>
+      </div>
+      <div class="about-block">
+        <h3>About</h3>
+        <p>Mystic Aromen is built around the idea that great food has a story. Explore six cuisines, order from your favorites, and cook the ones you dare to try.</p>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Menu</h2>
+      <p>What are you craving right now?</p>
+    </div>
+
+    <div class="cat-grid">
+      <div class="cat-card c-street" onclick="showCategory('street-food')">
+        <div class="cat-card-inner">🍔</div>
+        <div class="cat-card-gradient"></div>
+        <div class="cat-card-label">
+          <h3>Street Food</h3>
+          <p>Burgers · Sandwiches</p>
+        </div>
+      </div>
+      <div class="cat-card c-indian" onclick="showCategory('north-indian')">
+        <div class="cat-card-inner">🍛</div>
+        <div class="cat-card-gradient"></div>
+        <div class="cat-card-label">
+          <h3>North Indian</h3>
+          <p>Tandoori · Tikka</p>
+        </div>
+      </div>
+      <div class="cat-card c-jap" onclick="showCategory('japanese-korean')">
+        <div class="cat-card-inner">🍜</div>
+        <div class="cat-card-gradient"></div>
+        <div class="cat-card-label">
+          <h3>Japanese · Korean</h3>
+          <p>Tteokbokki · Ramyeon</p>
+        </div>
+      </div>
+      <div class="cat-card c-special" onclick="showCategory('specials')">
+        <div class="cat-card-inner">⭐</div>
+        <div class="cat-card-gradient"></div>
+        <div class="cat-card-label">
+          <h3>Specials</h3>
+          <p>Macaroons · S'mores</p>
+        </div>
+      </div>
+      <div class="cat-card c-dessert" onclick="showCategory('desserts')">
+        <div class="cat-card-inner">🍰</div>
+        <div class="cat-card-gradient"></div>
+        <div class="cat-card-label">
+          <h3>Desserts</h3>
+          <p>Truffle Cake · Sundae</p>
+        </div>
+      </div>
+      <div class="cat-card c-drink" onclick="showCategory('drinks')">
+        <div class="cat-card-inner">🍹</div>
+        <div class="cat-card-gradient"></div>
+        <div class="cat-card-label">
+          <h3>Drinks</h3>
+          <p>Mocktails · Coolers</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-footer">
+      <h3>Find us on socials</h3>
+      <div class="social-row">
+        <div class="social-btn"><i class="fa fa-facebook" aria-hidden="true"></i></div>
+        <div class="social-btn"><i class="fa fa-twitter" aria-hidden="true"></i></div>
+        <div class="social-btn"><i class="fa fa-instagram" aria-hidden="true"></i></div>
+        <div class="social-btn"><i class="fa fa-google" aria-hidden="true"></i></div>
+        <div class="social-btn"><i class="fa fa-whatsapp" aria-hidden="true"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       CATEGORY PAGE (dynamic)
+  ══════════════════════════════════════════════════ -->
+  <div class="page" id="page-category">
+    <div class="cat-page-hero" id="cat-hero">
+      <div class="cat-page-emoji" id="cat-emoji"></div>
+      <div class="cat-page-overlay"></div>
+      <div class="cat-page-text">
+        <h1 class="cat-page-title" id="cat-title"></h1>
+        <p class="cat-page-quote" id="cat-quote"></p>
+      </div>
+    </div>
+    <div class="cat-divider"></div>
+    <div class="dish-grid" id="dish-grid"></div>
+    <div class="contact-footer">
+      <h3>Find us on socials</h3>
+      <div class="social-row">
+        <div class="social-btn"><i class="fa fa-facebook" aria-hidden="true"></i></div>
+        <div class="social-btn"><i class="fa fa-twitter" aria-hidden="true"></i></div>
+        <div class="social-btn"><i class="fa fa-instagram" aria-hidden="true"></i></div>
+        <div class="social-btn"><i class="fa fa-whatsapp" aria-hidden="true"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       RECIPE PAGE (dynamic)
+  ══════════════════════════════════════════════════ -->
+  <div class="page" id="page-recipe">
+    <div class="recipe-hero" id="recipe-hero">
+      <div class="recipe-hero-emoji" id="recipe-emoji"></div>
+      <div class="recipe-hero-overlay"></div>
+      <div class="recipe-hero-bottom">
+        <h1 class="recipe-hero-name" id="recipe-name"></h1>
+        <p class="recipe-hero-cat" id="recipe-cat"></p>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-meta" id="recipe-meta"></div>
+      <div class="recipe-columns">
+        <div>
+          <p class="recipe-section-label">Ingredients</p>
+          <ul class="ingredients-list" id="recipe-ingredients"></ul>
+        </div>
+        <div>
+          <p class="recipe-section-label">Method</p>
+          <ol class="steps-list" id="recipe-steps"></ol>
+        </div>
+      </div>
+      <button class="order-btn">
+        <i class="fa fa-shopping-bag" aria-hidden="true"></i>
+        Order Now
+      </button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ── Data ───────────────────────────────────────────── */
+const CATEGORIES = {
+  'street-food':     { title:'Street Food',       quote:'Gobble until you wobble.',                         emoji:'🍔', bg:'c-street',  dishes:['burger','sandwich'] },
+  'north-indian':    { title:'North Indian',       quote:'Nothing brings people together like good food.',   emoji:'🍛', bg:'c-indian',  dishes:['tandoori-chicken','paneer-tikka'] },
+  'japanese-korean': { title:'Japanese / Korean',  quote:'Jumping for Japchae!',                            emoji:'🍜', bg:'c-jap',     dishes:['tteokbokki','ramyeon'] },
+  'specials':        { title:'Specials',           quote:"What kind of key can't open doors? A tur-key!",  emoji:'⭐', bg:'c-special', dishes:['macaroons','smores'] },
+  'desserts':        { title:'Desserts',           quote:'Life is uncertain. Eat dessert first.',           emoji:'🍰', bg:'c-dessert', dishes:['chocolate-truffle','sundae'] },
+  'drinks':          { title:'Drinks',             quote:'Grab a drink. Se faire gaspiller.',               emoji:'🍹', bg:'c-drink',   dishes:['orange-mocktail','mango-cooler'] }
+};
+
+const RECIPES = {
+  'burger': {
+    name:'Classic Burger', cat:'Street Food', emoji:'🍔', bg:'c-street',
+    prep:'15 min', cook:'20 min', serves:'2',
+    ingredients:['500g minced beef','2 burger buns','2 slices cheddar','Lettuce leaves','2 tomatoes, sliced','1 red onion, sliced','Pickle slices','2 tbsp mayo','1 tbsp ketchup','Salt & pepper'],
+    steps:['Season minced beef with salt and pepper. Shape into 2 equal patties.','Heat a grill or skillet over high heat. Cook patties 4–5 min per side.','Add cheese on top in the last minute and cover to melt.','Toast the buns on the grill cut-side down for 1 min.','Spread mayo on the bottom bun. Layer lettuce, tomato, onion, pickles.','Place the cheesy patty on top. Add ketchup. Crown with the top bun.']
+  },
+  'sandwich': {
+    name:'House Sandwich', cat:'Street Food', emoji:'🥪', bg:'c-street',
+    prep:'10 min', cook:'5 min', serves:'2',
+    ingredients:['4 slices sourdough bread','200g smoked turkey','4 slices Swiss cheese','Romaine lettuce','2 tomatoes, sliced','1 avocado, sliced','Dijon mustard','Mayonnaise','Salt & cracked pepper'],
+    steps:['Lightly toast the sourdough slices until golden.','Spread mayo on one side and Dijon on the other.','Layer turkey, cheese, lettuce, tomato, and avocado.','Season with salt and cracked pepper.','Close the sandwich and press lightly. Slice diagonally.','Serve immediately with a side of chips.']
+  },
+  'tandoori-chicken': {
+    name:'Tandoori Chicken', cat:'North Indian', emoji:'🍗', bg:'c-indian',
+    prep:'20 min', cook:'35 min', serves:'4',
+    ingredients:['1kg chicken pieces','200g plain yoghurt','2 tbsp tandoori masala','1 tsp garam masala','1 tsp turmeric','1 tsp red chilli powder','2 tsp ginger-garlic paste','2 tbsp lemon juice','2 tbsp oil','Salt to taste'],
+    steps:['Score the chicken pieces deeply so marinade penetrates.','Mix yoghurt with all spices, ginger-garlic paste, lemon juice, and oil.','Coat chicken thoroughly in the marinade. Refrigerate 4–6 hours.','Preheat oven to 220°C. Place chicken on a wire rack over a tray.','Roast for 30–35 min, turning once halfway through.','Finish under the grill for 3 min to get charred edges. Serve with mint chutney.']
+  },
+  'paneer-tikka': {
+    name:'Paneer Tikka', cat:'North Indian', emoji:'🧀', bg:'c-indian',
+    prep:'15 min', cook:'20 min', serves:'4',
+    ingredients:['400g paneer, cubed','1 red & 1 green capsicum, cubed','1 large onion, petals separated','150g thick yoghurt','1 tbsp tikka masala','1 tsp cumin powder','½ tsp turmeric','1 tsp red chilli','1 tbsp oil','Chaat masala to sprinkle'],
+    steps:['Whisk yoghurt with all spices and oil to make the marinade.','Add paneer, capsicum and onion. Coat well. Rest 30 min.','Skewer alternating paneer and vegetables tightly.','Grill on high heat or in a 230°C oven for 15–20 min, turning once.','Char the edges slightly for authentic tandoor effect.','Sprinkle chaat masala and serve with green chutney and lemon wedges.']
+  },
+  'tteokbokki': {
+    name:'Tteokbokki', cat:'Japanese / Korean', emoji:'🌶️', bg:'c-jap',
+    prep:'10 min', cook:'15 min', serves:'2',
+    ingredients:['300g rice cakes (tteok)','2 tbsp gochujang','1 tbsp gochugaru (chilli flakes)','1 tbsp soy sauce','1 tbsp sugar','1 tsp sesame oil','2 cups anchovy stock','2 spring onions, sliced','1 boiled egg (optional)','Sesame seeds to garnish'],
+    steps:['Soak rice cakes in cold water for 30 min if refrigerated.','Combine gochujang, gochugaru, soy sauce, sugar, and sesame oil.','Bring stock to a boil. Add the sauce and stir well.','Add rice cakes and cook over medium-high heat for 8–10 min, stirring.','Sauce will thicken and coat the tteok beautifully.','Garnish with spring onions, sesame seeds, and halved egg.']
+  },
+  'ramyeon': {
+    name:'Korean Ramyeon', cat:'Japanese / Korean', emoji:'🍜', bg:'c-jap',
+    prep:'5 min', cook:'10 min', serves:'2',
+    ingredients:['2 packs instant ramyeon noodles','2 eggs','4 slices spam or fish cake','2 spring onions, sliced','1 cup kimchi','Sesame oil','Gochugaru to taste','4 cups water'],
+    steps:['Bring water to a boil. Add the ramyeon seasoning sachets.','Add noodles and cook for 3 min, stirring to separate.','Crack eggs directly into the boiling broth. Simmer until set.','Add spam, fish cake, and kimchi. Cook 2 more minutes.','Drizzle sesame oil and add gochugaru and spring onions.','Serve piping hot straight from the pot.']
+  },
+  'macaroons': {
+    name:'French Macaroons', cat:'Specials', emoji:'🫐', bg:'c-special',
+    prep:'30 min', cook:'14 min', serves:'24',
+    ingredients:['150g icing sugar','90g almond flour','55g aged egg whites','¼ tsp cream of tartar','75g caster sugar','1 tsp vanilla extract','Food colouring (optional)','150g buttercream for filling'],
+    steps:['Sift icing sugar and almond flour together twice. Set aside.','Whip egg whites with cream of tartar to soft peaks. Gradually add caster sugar.','Fold almond mixture into meringue in 3 batches using macaronage technique.','Pipe 3cm circles onto a lined tray. Tap to remove air bubbles.','Rest at room temperature for 30–45 min until a skin forms.','Bake at 150°C for 13–14 min. Cool fully before sandwiching with buttercream.']
+  },
+  'smores': {
+    name:"S'mores", cat:'Specials', emoji:'🍫', bg:'c-special',
+    prep:'5 min', cook:'5 min', serves:'4',
+    ingredients:['8 graham crackers (or digestives)','4 large marshmallows','2 bars milk chocolate','Skewers or sticks','Optional: Nutella','Optional: Peanut butter'],
+    steps:['Break each chocolate bar in half and place on a cracker.','Skewer a marshmallow on a stick.','Toast marshmallow over an open flame, rotating slowly.','Toast until golden-brown and the inside begins to melt.','Sandwich between two crackers, pressing the top cracker.','Pull out the stick as you press — the chocolate melts perfectly.']
+  },
+  'chocolate-truffle': {
+    name:'Chocolate Truffle Cake', cat:'Desserts', emoji:'🎂', bg:'c-dessert',
+    prep:'25 min', cook:'30 min', serves:'8',
+    ingredients:['200g dark chocolate','200g butter','4 eggs','200g caster sugar','80g plain flour','1 tsp vanilla','250ml double cream (ganache)','50g dark chocolate (ganache)','Cocoa powder to dust'],
+    steps:['Melt chocolate and butter over a bain-marie. Cool slightly.','Whisk eggs and sugar until pale and thick. Fold in chocolate mixture.','Sift in flour and fold gently. Pour into a greased 20cm tin.','Bake at 180°C for 25–30 min. Centre should be just set.','Heat cream until simmering. Pour over chopped chocolate. Stir smooth.','Pour ganache over cooled cake. Dust with cocoa. Refrigerate 1 hour.']
+  },
+  'sundae': {
+    name:'Sundae Dessert', cat:'Desserts', emoji:'🍨', bg:'c-dessert',
+    prep:'10 min', cook:'0 min', serves:'2',
+    ingredients:['4 scoops vanilla ice cream','3 tbsp hot fudge sauce','3 tbsp caramel sauce','Whipped cream','Maraschino cherries','Crushed wafers','Sprinkles','Chopped nuts (optional)'],
+    steps:['Warm hot fudge and caramel sauces separately.','Layer crushed wafers at the bottom of a tall glass.','Add 2 scoops of vanilla ice cream.','Drizzle fudge sauce generously over the ice cream.','Add another layer of wafers and 2 more scoops.','Top with caramel, whipped cream, sprinkles, nuts, and a cherry.']
+  },
+  'orange-mocktail': {
+    name:'Orange Crush Mocktail', cat:'Drinks', emoji:'🍊', bg:'c-drink',
+    prep:'5 min', cook:'0 min', serves:'2',
+    ingredients:['400ml fresh orange juice','100ml sparkling water','2 tbsp simple syrup','Juice of 1 lime','Ice cubes','Orange slices to garnish','Fresh mint leaves','Pinch of salt'],
+    steps:['Squeeze oranges to get fresh juice. Strain to remove pulp.','Mix orange juice with lime juice, simple syrup, and salt.','Fill tall glasses with plenty of ice.','Pour the juice mixture over the ice to ¾ full.','Top gently with sparkling water — do not stir.','Garnish with an orange slice and mint sprig. Serve immediately.']
+  },
+  'mango-cooler': {
+    name:'Mango Cooler', cat:'Drinks', emoji:'🥭', bg:'c-drink',
+    prep:'10 min', cook:'0 min', serves:'2',
+    ingredients:['2 ripe mangoes, peeled and diced','200ml mango nectar','100ml coconut water','Juice of 1 lime','1 tsp fresh ginger, grated','Ice cubes','Tajín or chilli powder (to rim)','Mint and mango slice to garnish'],
+    steps:['Blend fresh mango chunks until smooth. Strain if desired.','Combine mango purée with nectar, coconut water, lime juice, and ginger.','Run a lime wedge around glass rims. Dip into Tajín.','Fill glasses with ice. Pour the mango mixture over.','Stir gently to combine all flavours.','Garnish with a fresh mango slice and mint leaf. Serve chilled.']
+  }
+};
+
+/* ── State & helpers ─────────────────────────────────── */
+let currentCat = null;
+const $ = id => document.getElementById(id);
+
+function allPages() { return document.querySelectorAll('.page'); }
+
+function showPage(id) {
+  allPages().forEach(p => p.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateNav(crumbHtml, backLabel, backFn) {
+  $('nav-crumb').innerHTML = crumbHtml || '';
+  const btn = $('nav-back-btn');
+  if (backLabel) {
+    btn.textContent = backLabel;
+    btn.onclick = backFn;
+    btn.classList.add('visible');
+  } else {
+    btn.classList.remove('visible');
+  }
+}
+
+/* ── Navigation ──────────────────────────────────────── */
+function showHome() {
+  showPage('page-home');
+  updateNav('', '', null);
+}
+
+function showCategory(key) {
+  currentCat = key;
+  const cat = CATEGORIES[key];
+
+  // Populate hero
+  $('cat-emoji').textContent = cat.emoji;
+  $('cat-hero').className   = 'cat-page-hero ' + cat.bg;
+  $('cat-title').textContent = cat.title;
+  $('cat-quote').textContent = cat.quote;
+
+  // Populate dish grid
+  const grid = $('dish-grid');
+  grid.innerHTML = '';
+  cat.dishes.forEach(dishKey => {
+    const r = RECIPES[dishKey];
+    const card = document.createElement('div');
+    card.className = 'dish-card ' + cat.bg;
+    card.innerHTML = `
+      <div class="dish-card-bg">${r.emoji}</div>
+      <div class="dish-card-overlay"></div>
+      <div class="dish-card-info">
+        <p class="dish-card-name">${r.name}</p>
+        <p class="dish-card-sub">View Recipe →</p>
+      </div>`;
+    card.onclick = () => showRecipe(dishKey);
+    grid.appendChild(card);
+  });
+
+  showPage('page-category');
+  updateNav(
+    `<span class="nav-crumb-sep">›</span><span class="nav-crumb-current">${cat.title}</span>`,
+    '← Home',
+    showHome
+  );
+}
+
+function showRecipe(key) {
+  const r = RECIPES[key];
+  const cat = Object.entries(CATEGORIES).find(([,v]) => v.dishes.includes(key));
+  const catKey = cat ? cat[0] : null;
+
+  $('recipe-emoji').textContent = r.emoji;
+  $('recipe-hero').className    = 'recipe-hero ' + r.bg;
+  $('recipe-name').textContent  = r.name;
+  $('recipe-cat').textContent   = r.cat;
+
+  $('recipe-meta').innerHTML = `
+    <div class="meta-item"><p class="meta-label">Prep time</p><p class="meta-value">${r.prep}</p></div>
+    <div class="meta-item"><p class="meta-label">Cook time</p><p class="meta-value">${r.cook}</p></div>
+    <div class="meta-item"><p class="meta-label">Serves</p><p class="meta-value">${r.serves}</p></div>`;
+
+  $('recipe-ingredients').innerHTML = r.ingredients
+    .map(i => `<li class="ingredient-item"><span class="ingredient-dot"></span>${i}</li>`)
+    .join('');
+
+  $('recipe-steps').innerHTML = r.steps
+    .map((s, i) => `<li class="step-item"><span class="step-num">0${i+1}</span><p class="step-text">${s}</p></li>`)
+    .join('');
+
+  showPage('page-recipe');
+  const catLabel = catKey ? CATEGORIES[catKey].title : 'Menu';
+  updateNav(
+    `<span class="nav-crumb-sep">›</span>${catLabel}<span class="nav-crumb-sep">›</span><span class="nav-crumb-current">${r.name}</span>`,
+    `← ${catLabel}`,
+    catKey ? () => showCategory(catKey) : showHome
+  );
+}
+</script>
+</body>
+</html>
