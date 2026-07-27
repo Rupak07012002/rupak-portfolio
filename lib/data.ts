@@ -111,6 +111,39 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    slug: "docforge",
+    emoji: "🤖",
+    title: "DocForge",
+    subtitle: "Agentic Docs Platform",
+    category: "LLM Platform · RAG + Agents",
+    tagline:
+      "Self-hosted RAG + LangGraph agents that write, review, and keep docs from drifting.",
+    blurb:
+      "A pnpm + Turborepo monorepo — Next.js 15 web + FastAPI service over Postgres/pgvector + Redis. Hybrid retrieval (pgvector cosine + Postgres full-text, fused with Reciprocal Rank Fusion) feeds three durable LangGraph agents that generate docs, detect drift, and propose updates — every model call routed through a self-hosted LiteLLM proxy and traced in Langfuse.",
+    stats: [
+      { value: "3", label: "LangGraph agents" },
+      { value: "Hybrid", label: "pgvector + FTS + RRF" },
+      { value: "3", label: "Models via LiteLLM" },
+    ],
+    stack: [
+      "Next.js 15",
+      "FastAPI",
+      "Postgres / pgvector",
+      "LangGraph",
+      "LiteLLM",
+      "Langfuse",
+      "Celery / Redis",
+      "Turborepo",
+    ],
+    highlights: [
+      "Hybrid retrieval over doc chunks — pgvector cosine (HNSW) + Postgres full-text, merged with Reciprocal Rank Fusion, every result carrying a line-level citation.",
+      "Three durable LangGraph agents (Generate / DriftDetect / UpdatePropose) checkpointed in Postgres; drift triage runs Haiku first and escalates to Opus only below 0.75 confidence.",
+      "An LLM-as-judge eval gate scores faithfulness / coverage / clarity and verifies every claim has a real citation edge — nothing auto-publishes; a human approves in the review queue.",
+    ],
+    featured: true,
+    repo: "https://github.com/Rupak07012002/docforge",
+  },
+  {
     slug: "ecanet-yolov8",
     emoji: "🛸",
     title: "ECANet-YOLOv8",

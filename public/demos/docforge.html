@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocForge — Project Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0d14;
+      --surface: #12141e;
+      --surface-2: #181b28;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --accent: #8b7dff;
+      --accent-2: #4ad6c0;
+      --accent-dim: rgba(139,125,255,0.12);
+      --text-1: #f0f1f5;
+      --text-2: #8b90a8;
+      --text-3: #565c72;
+      --green: #3fb950;
+      --amber: #d29922;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--text-1); line-height: 1.6; min-height: 100vh; }
+
+    .page { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    header { padding: 64px 0 48px; border-bottom: 0.5px solid var(--border); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+    h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; margin-bottom: 16px; }
+    h1 span { color: var(--accent); }
+    .lead { font-size: 15px; color: var(--text-2); max-width: 640px; line-height: 1.7; }
+    .header-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .tag { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; border: 0.5px solid var(--border-hover); color: var(--text-2); background: var(--surface); font-family: var(--mono); }
+
+    .section { padding: 48px 0; border-bottom: 0.5px solid var(--border); }
+    .section:last-child { border-bottom: none; }
+    .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 20px; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .stat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+    .stat-value { font-size: 22px; font-weight: 600; color: var(--text-1); font-family: var(--mono); letter-spacing: -0.02em; }
+    .stat-label { font-size: 11px; color: var(--text-3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Browser demo */
+    .browser-shell { border: 0.5px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+    .browser-bar { background: var(--surface-2); border-bottom: 0.5px solid var(--border); padding: 11px 16px; display: flex; align-items: center; gap: 12px; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot-r { background: #E24B4A; } .dot-y { background: #EF9F27; } .dot-g { background: #3fb950; }
+    .url-bar { flex: 1; background: var(--bg); border: 0.5px solid var(--border); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--text-3); font-family: var(--mono); }
+
+    .app-screen { background: #080a11; padding: 22px; position: relative; }
+    .app-screen::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 55% 45% at 50% 0%, rgba(139,125,255,0.08) 0%, transparent 70%); pointer-events: none; }
+    .search-head { position: relative; z-index: 1; }
+    .search-box { display: flex; gap: 8px; }
+    .search-input { flex: 1; background: rgba(0,0,0,0.5); border: 0.5px solid var(--border-hover); border-radius: 8px; padding: 11px 14px; color: var(--text-1); font-size: 13px; font-family: var(--sans); }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0b0d14; border: none; border-radius: 8px; padding: 10px 18px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--sans); display: inline-flex; align-items: center; gap: 6px; transition: filter 0.15s; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.5; cursor: default; }
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+    .chip { font-size: 11px; padding: 5px 11px; border-radius: 99px; border: 0.5px solid var(--border-hover); color: var(--text-2); background: var(--surface); cursor: pointer; font-family: var(--sans); transition: all 0.15s; }
+    .chip:hover, .chip.active { border-color: var(--accent); color: var(--accent); }
+
+    .retrieval { position: relative; z-index: 1; margin-top: 20px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 620px) { .cols { grid-template-columns: 1fr; } }
+    .col-head { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-family: var(--mono); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .col-head b { color: var(--accent); font-weight: 600; }
+    .col-head.ft b { color: var(--accent-2); }
+    .cand { background: rgba(255,255,255,0.02); border: 0.5px solid var(--border); border-radius: 7px; padding: 8px 10px; margin-bottom: 6px; opacity: 0; transform: translateY(6px); transition: opacity 0.35s, transform 0.35s; }
+    .cand.show { opacity: 1; transform: none; }
+    .cand-sym { font-family: var(--mono); font-size: 11px; color: var(--text-1); }
+    .cand-path { font-family: var(--mono); font-size: 10px; color: var(--text-3); margin-top: 1px; }
+    .cand-score { float: right; font-family: var(--mono); font-size: 10px; color: var(--text-2); }
+
+    .fusion-arrow { text-align: center; color: var(--text-3); font-family: var(--mono); font-size: 11px; margin: 14px 0 10px; }
+    .fusion-arrow b { color: var(--accent); }
+
+    .fused { background: rgba(139,125,255,0.05); border: 0.5px solid rgba(139,125,255,0.2); border-radius: 8px; padding: 10px 12px; }
+    .fused-item { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 11px; opacity: 0; transform: translateX(-6px); transition: opacity 0.3s, transform 0.3s; }
+    .fused-item.show { opacity: 1; transform: none; }
+    .fused-rank { font-family: var(--mono); color: var(--accent); font-size: 10px; }
+    .fused-sym { font-family: var(--mono); color: var(--text-1); }
+    .fused-meta { color: var(--text-3); font-family: var(--mono); font-size: 10px; margin-left: auto; }
+
+    .answer-wrap { position: relative; z-index: 1; margin-top: 18px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 16px 18px; display: none; }
+    .answer-head { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-family: var(--mono); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.2s infinite; }
+    .answer-body { font-size: 13.5px; color: var(--text-1); line-height: 1.7; }
+    .cite { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 4px; background: var(--accent-dim); color: var(--accent); font-family: var(--mono); font-size: 10px; font-weight: 500; vertical-align: super; margin: 0 1px; cursor: default; }
+    .caret { display: inline-block; width: 7px; height: 14px; background: var(--accent); vertical-align: text-bottom; animation: blink 1s step-end infinite; margin-left: 1px; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .sources { margin-top: 14px; border-top: 0.5px solid var(--border); padding-top: 12px; }
+    .src { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); padding: 3px 0; }
+    .src b { color: var(--accent); }
+    .src span { color: var(--text-3); }
+
+    .console { background: #0d1018; border-top: 0.5px solid #1a2030; padding: 10px 16px; font-family: var(--mono); font-size: 11px; min-height: 70px; }
+    .console-line { color: #4a5068; padding: 1.5px 0; }
+    .c-green { color: var(--green); } .c-blue { color: #6ea8ff; } .c-violet { color: #a99bff; } .c-amber { color: var(--amber); } .c-dim { color: #3a4050; }
+
+    /* steps */
+    .steps { display: flex; flex-direction: column; }
+    .step { display: flex; gap: 18px; padding: 16px 0; border-bottom: 0.5px solid var(--border); }
+    .step:last-child { border-bottom: none; }
+    .step-num { font-family: var(--mono); font-size: 11px; color: var(--accent); min-width: 24px; padding-top: 2px; }
+    .step-content h3 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .step-content p { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+    code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 4px; padding: 1px 5px; color: var(--accent); }
+
+    /* stack */
+    .stack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .stack-item { background: var(--surface); border: 0.5px solid var(--border); border-radius: 8px; padding: 13px 15px; }
+    .stack-name { font-size: 13px; font-weight: 500; color: var(--text-1); }
+    .stack-role { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+    footer { padding: 36px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-text { font-size: 12px; color: var(--text-3); }
+    .gh-link { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--text-2); text-decoration: none; border: 0.5px solid var(--border); border-radius: 6px; padding: 7px 14px; transition: border-color 0.15s, color 0.15s; }
+    .gh-link:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="eyebrow"><div class="eyebrow-dot"></div>LLM Platform · RAG + Agents</div>
+    <h1>Doc<span>Forge</span></h1>
+    <p class="lead">
+      A self-hosted docs platform: hybrid retrieval over a code/markdown corpus feeds
+      three durable LangGraph agents that <strong>write</strong>, <strong>review</strong>,
+      and detect <strong>drift</strong> in documentation — every model call routed through a
+      LiteLLM proxy and traced in Langfuse.
+    </p>
+    <div class="header-meta">
+      <span class="tag">Next.js 15</span>
+      <span class="tag">FastAPI</span>
+      <span class="tag">pgvector</span>
+      <span class="tag">LangGraph</span>
+      <span class="tag">LiteLLM</span>
+      <span class="tag">Langfuse</span>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="section-label">Architecture at a glance</div>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">LangGraph agents</div></div>
+      <div class="stat-card"><div class="stat-value">Hybrid</div><div class="stat-label">pgvector + FTS + RRF</div></div>
+      <div class="stat-card"><div class="stat-value">1536-d</div><div class="stat-label">Embeddings · HNSW</div></div>
+      <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Models via LiteLLM</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Interactive demo · hybrid search</div>
+    <div class="browser-shell">
+      <div class="browser-bar">
+        <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <div class="url-bar">http://localhost:3000/search</div>
+      </div>
+
+      <div class="app-screen">
+        <div class="search-head">
+          <div class="search-box">
+            <input class="search-input" id="q" value="How does hybrid search rank results?" />
+            <button class="btn-primary" id="go" onclick="runSearch()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              Search
+            </button>
+          </div>
+          <div class="chips" id="chips"></div>
+        </div>
+
+        <div class="retrieval" id="retrieval" style="display:none;">
+          <div class="cols">
+            <div>
+              <div class="col-head">Semantic · <b>pgvector</b> <span style="color:var(--text-3)">(cosine, HNSW)</span></div>
+              <div id="sem"></div>
+            </div>
+            <div>
+              <div class="col-head ft">Full-text · <b>tsvector</b> <span style="color:var(--text-3)">(ts_rank)</span></div>
+              <div id="ft"></div>
+            </div>
+          </div>
+          <div class="fusion-arrow">↓ &nbsp;merged with <b>Reciprocal Rank Fusion</b>&nbsp; ( score = Σ 1 / (60 + rank) )&nbsp; ↓</div>
+          <div class="fused" id="fused"></div>
+        </div>
+
+        <div class="answer-wrap" id="answerWrap">
+          <div class="answer-head"><span class="live-dot"></span> Answer · streamed via SSE</div>
+          <div class="answer-body" id="answer"></div>
+          <div class="sources" id="sources"></div>
+        </div>
+      </div>
+
+      <div class="console">
+        <div class="console-line c-dim">$ uvicorn app.main:app --reload &nbsp;·&nbsp; celery -A app.worker worker</div>
+        <div class="console-line c-green">✓ Langfuse connected &nbsp;·&nbsp; LiteLLM proxy :4000 &nbsp;·&nbsp; pgvector ready</div>
+        <div class="console-line" id="clog"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">How it works</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><div class="step-content"><h3>Ingest &amp; chunk</h3><p>A Celery job shallow-clones a repo, parses code with <code>tree-sitter</code> at function/class granularity (markdown by heading), and upserts idempotently — every <code>doc</code>/<code>doc_chunk</code> keyed by a SHA-256 content hash, so re-ingesting an unchanged file is a no-op.</p></div></div>
+      <div class="step"><div class="step-num">02</div><div class="step-content"><h3>Embed via LiteLLM</h3><p>Chunks are embedded through the self-hosted <code>LiteLLM</code> proxy (never a raw provider call) into a <code>vector(1536)</code> column with an HNSW index for similarity search.</p></div></div>
+      <div class="step"><div class="step-num">03</div><div class="step-content"><h3>Hybrid retrieval + RRF</h3><p>Queries run pgvector cosine <em>and</em> Postgres full-text in parallel; the two ranked lists are merged with <code>Reciprocal Rank Fusion</code> — no score normalization — and every result carries a line-level citation.</p></div></div>
+      <div class="step"><div class="step-num">04</div><div class="step-content"><h3>Agents author &amp; guard</h3><p>Three LangGraph graphs — <code>Generate</code>, <code>DriftDetect</code>, <code>UpdatePropose</code> — run over a Postgres checkpointer. Drift triage uses Haiku first, escalating to Opus only below 0.75 confidence.</p></div></div>
+      <div class="step"><div class="step-num">05</div><div class="step-content"><h3>Eval gate + human review</h3><p>An LLM-as-judge scores faithfulness/coverage/clarity and deterministic checks verify every claim has a real <code>citation_edge</code>. Nothing auto-publishes — proposals land in a review queue for a human to approve.</p></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Tech stack</div>
+    <div class="stack-grid">
+      <div class="stack-item"><div class="stack-name">Next.js 15 · shadcn/ui</div><div class="stack-role">Web app · TanStack Query · SSE</div></div>
+      <div class="stack-item"><div class="stack-name">FastAPI · Python 3.13</div><div class="stack-role">API · uv · ruff · pyright</div></div>
+      <div class="stack-item"><div class="stack-name">Postgres 17 · pgvector</div><div class="stack-role">Hybrid store · HNSW + GIN</div></div>
+      <div class="stack-item"><div class="stack-name">LangGraph</div><div class="stack-role">Agents · Postgres checkpointer</div></div>
+      <div class="stack-item"><div class="stack-name">LiteLLM proxy</div><div class="stack-role">Opus / Sonnet / Haiku routing</div></div>
+      <div class="stack-item"><div class="stack-name">Langfuse v3</div><div class="stack-role">LLM tracing &amp; cost</div></div>
+      <div class="stack-item"><div class="stack-name">Celery · Redis</div><div class="stack-role">Background ingestion</div></div>
+      <div class="stack-item"><div class="stack-name">Turborepo · pnpm</div><div class="stack-role">Monorepo pipeline</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-text">DocForge · Hybrid RAG + LangGraph agents · self-hosted LiteLLM &amp; Langfuse</span>
+    <a class="gh-link" href="https://github.com/Rupak07012002" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      View on GitHub
+    </a>
+  </footer>
+
+</div>
+
+<script>
+  // ── Canned corpus + per-query retrieval (deterministic, but RRF computed live) ──
+  const QUERIES = {
+    "How does hybrid search rank results?": {
+      semantic: [
+        { sym: "hybrid_search()", path: "app/retrieval/search.py", s: 0.312 },
+        { sym: "_reciprocal_rank_fusion()", path: "app/retrieval/search.py", s: 0.289 },
+        { sym: "doc_chunk.content_tsv", path: "migrations/0003_fts.py", s: 0.241 },
+        { sym: "EmbeddingClient.embed()", path: "app/ingestion/embeddings.py", s: 0.198 },
+      ],
+      fulltext: [
+        { sym: "_reciprocal_rank_fusion()", path: "app/retrieval/search.py", s: 0.71 },
+        { sym: "SearchFilters", path: "app/retrieval/search.py", s: 0.54 },
+        { sym: "hybrid_search()", path: "app/retrieval/search.py", s: 0.49 },
+        { sym: "ts_rank(content_tsv)", path: "migrations/0003_fts.py", s: 0.33 },
+      ],
+      answer: [
+        "Hybrid search runs two retrievers in parallel over ", { c: 1 }, ": a semantic pass using ",
+        "pgvector cosine distance on the HNSW index, and a lexical pass using Postgres ",
+        "full-text search (", { c: 2 }, "). The two ranked candidate lists are then merged with ",
+        "Reciprocal Rank Fusion — score = Σ 1/(60 + rank) — rather than a weighted sum, so a chunk ",
+        "that ranks well on either signal surfaces without normalizing distance against rank. Every ",
+        "returned chunk carries a line-level citation back to its source."
+      ],
+      sources: [
+        { n: 1, sym: "hybrid_search()", path: "app/retrieval/search.py", loc: "#L41-L96" },
+        { n: 2, sym: "content_tsv (GIN)", path: "migrations/0003_fts.py", loc: "#L8-L23" },
+      ]
+    },
+    "How is documentation drift detected cheaply?": {
+      semantic: [
+        { sym: "assess_drift()", path: "app/agents/drift/nodes.py", s: 0.334 },
+        { sym: "ESCALATION_THRESHOLD", path: "app/agents/drift/nodes.py", s: 0.278 },
+        { sym: "find_citing_docs()", path: "app/agents/drift/nodes.py", s: 0.223 },
+        { sym: "classify alias (Haiku)", path: "infra/litellm/config.yaml", s: 0.191 },
+      ],
+      fulltext: [
+        { sym: "assess_drift()", path: "app/agents/drift/nodes.py", s: 0.68 },
+        { sym: "citation_edge", path: "app/models/citation.py", s: 0.44 },
+        { sym: "drift_flag review_task", path: "app/agents/drift/nodes.py", s: 0.40 },
+        { sym: "find_citing_docs()", path: "app/agents/drift/nodes.py", s: 0.31 },
+      ],
+      answer: [
+        "The DriftDetect graph walks ", { c: 1 }, " backwards from a changed chunk to every doc that ",
+        "cites it, then assesses each. To keep cost down, ", { c: 2 }, " runs the cheap ",
+        "classify alias (Haiku 4.5) first and only escalates to the reasoning alias (Opus 4.8) when ",
+        "confidence falls below the 0.75 escalation threshold — so most checks never touch the ",
+        "expensive model. Only genuinely drifted docs get a drift_flag review task; clean passes ",
+        "add no reviewer-queue noise."
+      ],
+      sources: [
+        { n: 1, sym: "find_citing_docs()", path: "app/agents/drift/nodes.py", loc: "#L52-L74" },
+        { n: 2, sym: "assess_drift()", path: "app/agents/drift/nodes.py", loc: "#L88-L131" },
+      ]
+    },
+    "What stops a bad doc from auto-publishing?": {
+      semantic: [
+        { sym: "eval_gate()", path: "app/agents/eval_gate.py", s: 0.341 },
+        { sym: "run_deterministic_checks()", path: "app/agents/eval_gate.py", s: 0.301 },
+        { sym: "enqueue_review()", path: "app/agents/generate/nodes.py", s: 0.236 },
+        { sym: "review_task.review_decision", path: "migrations/0004_decision.py", s: 0.205 },
+      ],
+      fulltext: [
+        { sym: "run_deterministic_checks()", path: "app/agents/eval_gate.py", s: 0.66 },
+        { sym: "eval_gate()", path: "app/agents/eval_gate.py", s: 0.58 },
+        { sym: "citation_edge", path: "app/models/citation.py", s: 0.37 },
+        { sym: "failing_reasons", path: "app/agents/eval_gate.py", s: 0.29 },
+      ],
+      answer: [
+        "Every drafted doc passes through an eval gate (", { c: 1 }, "): an LLM-as-judge scores ",
+        "faithfulness, coverage, and clarity against the cited source, combined with deterministic ",
+        "checks (", { c: 2 }, ") that verify each claim has a real citation_edge and every link ",
+        "resolves. All three judge dimensions must clear 0.7 and both deterministic checks must pass. ",
+        "Crucially, there's no auto-publish node — enqueue_review always runs, so a human approves the ",
+        "proposal in the review queue, guided by result.failing_reasons."
+      ],
+      sources: [
+        { n: 1, sym: "eval_gate()", path: "app/agents/eval_gate.py", loc: "#L14-L79" },
+        { n: 2, sym: "run_deterministic_checks()", path: "app/agents/eval_gate.py", loc: "#L82-L120" },
+      ]
+    }
+  };
+
+  // Build query chips
+  const chipsEl = document.getElementById('chips');
+  Object.keys(QUERIES).forEach((q, i) => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (i === 0 ? ' active' : '');
+    c.textContent = q;
+    c.onclick = () => { document.getElementById('q').value = q; document.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); c.classList.add('active'); };
+    chipsEl.appendChild(c);
+  });
+
+  const clog = document.getElementById('clog');
+  let busy = false;
+
+  function rrf(sem, ft) {
+    const K = 60, score = {};
+    const meta = {};
+    sem.forEach((it, i) => { score[it.sym] = (score[it.sym] || 0) + 1 / (K + i + 1); meta[it.sym] = it; });
+    ft.forEach((it, i) => { score[it.sym] = (score[it.sym] || 0) + 1 / (K + i + 1); meta[it.sym] = it; });
+    return Object.keys(score).map(k => ({ ...meta[k], sym: k, rrf: score[k] }))
+      .sort((a, b) => b.rrf - a.rrf);
+  }
+
+  function candRow(it, showScore) {
+    const d = document.createElement('div');
+    d.className = 'cand';
+    d.innerHTML = `<span class="cand-score">${showScore}</span><div class="cand-sym">${it.sym}</div><div class="cand-path">${it.path}</div>`;
+    return d;
+  }
+
+  async function runSearch() {
+    if (busy) return;
+    busy = true;
+    const btn = document.getElementById('go'); btn.disabled = true;
+    const q = document.getElementById('q').value.trim();
+    const data = QUERIES[q] || QUERIES["How does hybrid search rank results?"];
+
+    // reset
+    const R = document.getElementById('retrieval'); R.style.display = 'block';
+    const semEl = document.getElementById('sem'), ftEl = document.getElementById('ft'), fusedEl = document.getElementById('fused');
+    semEl.innerHTML = ''; ftEl.innerHTML = ''; fusedEl.innerHTML = '';
+    const aWrap = document.getElementById('answerWrap'); aWrap.style.display = 'none';
+    document.getElementById('answer').innerHTML = ''; document.getElementById('sources').innerHTML = '';
+
+    clog.className = 'console-line c-amber';
+    clog.textContent = '→ POST /api/search/stream  ·  @observe(trace) query="' + q.slice(0, 42) + (q.length > 42 ? '…' : '') + '"';
+
+    // populate candidate lists
+    const semRows = data.semantic.map(it => { const r = candRow(it, it.s.toFixed(3)); semEl.appendChild(r); return r; });
+    const ftRows = data.fulltext.map(it => { const r = candRow(it, it.s.toFixed(2)); ftEl.appendChild(r); return r; });
+    for (let i = 0; i < Math.max(semRows.length, ftRows.length); i++) {
+      await sleep(90);
+      if (semRows[i]) semRows[i].classList.add('show');
+      if (ftRows[i]) ftRows[i].classList.add('show');
+    }
+
+    // fuse
+    await sleep(280);
+    const fused = rrf(data.semantic, data.fulltext).slice(0, 4);
+    const fusedRows = fused.map((it, i) => {
+      const d = document.createElement('div');
+      d.className = 'fused-item';
+      d.innerHTML = `<span class="fused-rank">#${i + 1}</span><span class="fused-sym">${it.sym}</span><span class="fused-meta">rrf ${it.rrf.toFixed(4)}</span>`;
+      fusedEl.appendChild(d);
+      return d;
+    });
+    for (let i = 0; i < fusedRows.length; i++) { await sleep(110); fusedRows[i].classList.add('show'); }
+
+    clog.className = 'console-line c-violet';
+    clog.textContent = '↳ retrieved ' + fused.length + ' chunks  ·  RRF fused  ·  streaming answer…';
+
+    // stream answer
+    await sleep(320);
+    aWrap.style.display = 'block';
+    const ansEl = document.getElementById('answer');
+    const caret = '<span class="caret"></span>';
+    for (const part of data.answer) {
+      if (typeof part === 'object') {
+        ansEl.innerHTML = ansEl.innerHTML.replace(caret, '') + `<span class="cite">${part.c}</span>` + caret;
+        await sleep(120);
+        continue;
+      }
+      const words = part.split(' ');
+      for (let w = 0; w < words.length; w++) {
+        ansEl.innerHTML = ansEl.innerHTML.replace(caret, '') + words[w] + (w < words.length - 1 ? ' ' : '') + caret;
+        await sleep(22 + Math.random() * 34);
+      }
+    }
+    ansEl.innerHTML = ansEl.innerHTML.replace(caret, '');
+
+    // sources
+    const srcEl = document.getElementById('sources');
+    data.sources.forEach(s => {
+      const d = document.createElement('div');
+      d.className = 'src';
+      d.innerHTML = `[${s.n}] <b>${s.sym}</b> <span>· ${s.path}${s.loc}</span>`;
+      srcEl.appendChild(d);
+    });
+
+    clog.className = 'console-line c-green';
+    clog.textContent = '✓ 200 OK  ·  done event  ·  trace logged to Langfuse (model, tokens, cost, latency)';
+    btn.disabled = false; busy = false;
+  }
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // auto-run once on load for a lively first impression
+  window.addEventListener('load', () => setTimeout(runSearch, 400));
+</script>
+</body>
+</html>
